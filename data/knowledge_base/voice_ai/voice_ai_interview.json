@@ -1,0 +1,292 @@
+[
+    {
+        "topic": "Voice AI architecture",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What are the main components of a voice AI system, and how does audio typically flow through them?",
+        "reference_answer": "A common voice AI pipeline captures audio from a microphone, preprocesses it, and uses automatic speech recognition (ASR) to convert speech into text. An application or language model processes that text and decides on a response. Text-to-speech (TTS) then generates spoken audio, which is played to the user. Some systems combine or stream these stages to reduce delay. A pipeline is easier to inspect and replace component by component, while tightly integrated or streaming designs can improve responsiveness but may be more complex to build and debug.",
+        "expected_keywords": [
+            "audio capture",
+            "preprocessing",
+            "ASR",
+            "language model",
+            "TTS",
+            "latency",
+            "pipeline"
+        ],
+        "follow_up_questions": [
+            "Where might you add noise reduction, and what problem would it address?",
+            "Why might a voice application stream partial results instead of waiting for the full response?"
+        ],
+        "evaluation_criteria": [
+            "Identifies the core audio input, speech recognition, response generation, and speech output stages.",
+            "Explains the usual direction of data flow through the system.",
+            "Recognizes that stages can be composed or integrated.",
+            "Describes a reasonable trade-off between responsiveness and system complexity."
+        ],
+        "question_id": "VOICE-001",
+        "category": "voice_ai"
+    },
+    {
+        "topic": "Audio sampling and preprocessing",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What does it mean to sample audio, and why might a voice system preprocess audio before sending it to a speech model?",
+        "reference_answer": "Sampling represents a continuous sound wave as measurements of its amplitude taken at regular intervals. The sample rate determines how many measurements are captured per second, while bit depth affects the precision of each measurement. Preprocessing may convert audio to a model's required format, adjust channels, or reduce unwanted noise. Correct formatting helps compatibility; noise reduction can improve intelligibility, but aggressive processing may remove speech details or introduce artifacts. Resampling should be done carefully because changing a sample-rate label without actually converting the samples can distort timing and pitch.",
+        "expected_keywords": [
+            "sampling",
+            "sample rate",
+            "bit depth",
+            "channels",
+            "resampling",
+            "noise reduction",
+            "audio format"
+        ],
+        "follow_up_questions": [
+            "What is the difference between changing a sample-rate label and resampling the audio?",
+            "What could go wrong if noise reduction is too aggressive?"
+        ],
+        "evaluation_criteria": [
+            "Explains that sampling measures a sound wave at regular intervals.",
+            "Distinguishes sample rate from bit depth or channel count.",
+            "Gives valid examples of preprocessing for compatibility or audio quality.",
+            "Recognizes that preprocessing can introduce artifacts or lose information."
+        ],
+        "question_id": "VOICE-002",
+        "category": "voice_ai"
+    },
+    {
+        "topic": "Speech-to-text",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "How does a speech-to-text system turn an audio recording into words, and what factors can affect the quality of its transcript?",
+        "reference_answer": "A speech-to-text system analyzes an audio signal and predicts a sequence of words or tokens that best matches the speech. Modern systems commonly use learned acoustic representations and language context rather than simply matching each sound to a fixed word. Transcript quality can depend on recording noise, microphone quality, accents, speaking rate, overlapping speakers, and domain-specific vocabulary. Context can help resolve ambiguous sounds, but it can also lead a model to produce plausible words that were not spoken. For that reason, confidence information or human review may be useful in higher-impact applications.",
+        "expected_keywords": [
+            "ASR",
+            "audio signal",
+            "acoustic information",
+            "language context",
+            "noise",
+            "accent",
+            "transcription error"
+        ],
+        "follow_up_questions": [
+            "Why can context help recognition but also cause an incorrect word to appear in a transcript?",
+            "How might you handle technical terms that are uncommon in general speech?"
+        ],
+        "evaluation_criteria": [
+            "Describes speech recognition as predicting text from audio.",
+            "Identifies multiple realistic sources of transcription errors.",
+            "Explains a role for linguistic context without overstating its reliability.",
+            "Suggests an appropriate way to address uncertainty or specialized vocabulary."
+        ],
+        "question_id": "VOICE-003",
+        "category": "voice_ai"
+    },
+    {
+        "topic": "Whisper transcription",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You need to transcribe user-uploaded audio with Whisper. Describe the steps you would take to prepare the audio, run transcription, and validate the result.",
+        "reference_answer": "I would first inspect the upload's encoding, duration, channels, and sample rate, then decode it and convert it to a format and sample rate supported by the chosen Whisper deployment. I would preserve the original and avoid unnecessary filtering that could damage speech. I would run transcription with an appropriate language choice when known, and use timestamps or segmentation if the application needs them. Afterward, I would check output for empty or implausible transcripts, retain useful segment metadata, and test representative accents and noisy recordings. I would also account for processing cost, latency, privacy, and the limits of automated accuracy.",
+        "expected_keywords": [
+            "Whisper",
+            "audio decoding",
+            "sample rate",
+            "format conversion",
+            "language",
+            "timestamps",
+            "validation",
+            "privacy"
+        ],
+        "follow_up_questions": [
+            "How would you handle a long recording that exceeds the practical limits of a single transcription request?",
+            "What checks would you use to identify a transcript that looks plausible but is inaccurate?"
+        ],
+        "evaluation_criteria": [
+            "Covers inspection and compatible audio preparation without confusing relabeling with conversion.",
+            "Describes sensible choices for language, segmentation, or timestamps based on application needs.",
+            "Includes validation using representative audio and awareness of transcription limitations.",
+            "Considers operational concerns such as latency, cost, and privacy."
+        ],
+        "question_id": "VOICE-004",
+        "category": "voice_ai"
+    },
+    {
+        "topic": "Text-to-speech",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are adding text-to-speech to a voice assistant. How would you generate speech from responses and deliver it in a way that is understandable and responsive?",
+        "reference_answer": "I would choose a TTS service or model based on voice quality, supported languages, latency, cost, and deployment constraints. Before synthesis, I would format text for spoken delivery, handling items such as abbreviations, numbers, and punctuation where needed. I would generate audio in a playback-compatible format and test pronunciation, prosody, and intelligibility with realistic responses. For responsiveness, the system may synthesize and play chunks as they become available, but chunk boundaries can interrupt phrasing or prosody; buffering more text can improve flow at the cost of added delay. I would also handle synthesis failures and avoid speaking unsafe or unintended content.",
+        "expected_keywords": [
+            "TTS",
+            "text normalization",
+            "pronunciation",
+            "prosody",
+            "audio format",
+            "streaming",
+            "latency",
+            "error handling"
+        ],
+        "follow_up_questions": [
+            "How would you decide where to split text when synthesizing speech in chunks?",
+            "How would you test pronunciation of names or specialized terms?"
+        ],
+        "evaluation_criteria": [
+            "Explains practical selection factors for a TTS system.",
+            "Recognizes the need to prepare text and verify pronunciation and intelligibility.",
+            "Discusses the latency and speech-flow trade-off in chunked or buffered playback.",
+            "Includes appropriate handling of playback compatibility and synthesis failures."
+        ],
+        "question_id": "VOICE-005",
+        "category": "voice_ai"
+    },
+    {
+        "topic": "Voice activity detection",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are adding voice activity detection (VAD) to a real-time voice agent. How would you detect speech start and end in noisy audio while avoiding clipped speech and unnecessary delays?",
+        "reference_answer": "Process incoming audio in short frames and use a VAD to estimate whether each frame contains speech. Apply separate start and stop thresholds, or equivalent hysteresis, so brief changes do not repeatedly toggle the state. A short hangover period can preserve trailing speech, while an endpoint timeout can prevent silence from delaying the next turn indefinitely. In noisy settings, consider adaptive thresholds or noise handling, and validate across varied speakers and environments. Tune for the application: a more sensitive VAD may reduce clipping but increase false activations and processing.",
+        "expected_keywords": [
+            "audio frames",
+            "speech probability",
+            "hysteresis",
+            "hangover",
+            "false positive",
+            "false negative",
+            "endpointing",
+            "noise handling"
+        ],
+        "follow_up_questions": [
+            "How would you distinguish a brief pause within an utterance from the end of a turn?",
+            "What measurements would you use to tune VAD behavior across quiet and noisy environments?"
+        ],
+        "evaluation_criteria": [
+            "Explains frame-based speech detection and speech-start/end decisions.",
+            "Recognizes the trade-off between missed speech and false activations.",
+            "Describes practical stabilization or endpointing techniques.",
+            "Accounts for noise and testing across different audio conditions."
+        ],
+        "question_id": "VOICE-006",
+        "category": "voice_ai"
+    },
+    {
+        "topic": "Audio streaming",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You need to stream microphone audio from a client to a voice-agent service and stream generated speech back. How would you structure the audio pipeline to support low latency and handle network variation?",
+        "reference_answer": "Send audio in ordered, timestamped chunks rather than waiting for a complete recording, and choose chunk sizes that balance responsiveness with transport and processing overhead. Keep capture, encoding, transport, and playback incremental so the service can begin recognition or synthesis before an entire turn is available. Use buffering to absorb short-lived jitter, but bound the buffer so it does not create excessive delay. Define how the system handles dropped, delayed, or out-of-order data, and monitor queue depth and end-to-end latency. Transport choices depend on network and deployment requirements; each has different reliability and latency trade-offs.",
+        "expected_keywords": [
+            "audio chunks",
+            "timestamps",
+            "incremental processing",
+            "buffering",
+            "jitter",
+            "backpressure",
+            "packet loss",
+            "end-to-end latency"
+        ],
+        "follow_up_questions": [
+            "How would you prevent a slow consumer from causing unbounded buffering?",
+            "What trade-offs would you consider when choosing chunk duration and transport?"
+        ],
+        "evaluation_criteria": [
+            "Describes incremental audio capture, transfer, and playback.",
+            "Explains the latency and overhead trade-off in chunk sizing.",
+            "Addresses jitter, buffering, and bounded queues or backpressure.",
+            "Considers ordering, loss handling, and operational monitoring."
+        ],
+        "question_id": "VOICE-007",
+        "category": "voice_ai"
+    },
+    {
+        "topic": "Turn detection and interruption",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A voice agent often talks over users who begin speaking during its response, but it also stops speaking when it hears its own audio through the microphone. How would you redesign turn detection and interruption handling?",
+        "reference_answer": "Separate speech detection from the decision that a user has taken the turn. Use microphone-side VAD and, where available, acoustic echo cancellation or reference audio from playback to avoid treating the agent's voice as user speech. Confirm likely barge-in using sustained speech or partial recognition, while keeping the confirmation delay short enough to feel responsive. On interruption, stop or cancel audio generation and playback, and invalidate stale output so it cannot resume later. Use end-of-turn logic with a pause tolerance for natural phrasing. Tune thresholds against both interruption responsiveness and accidental cutoffs.",
+        "expected_keywords": [
+            "barge-in",
+            "turn detection",
+            "voice activity detection",
+            "acoustic echo cancellation",
+            "partial recognition",
+            "end-of-turn",
+            "cancellation",
+            "stale output"
+        ],
+        "follow_up_questions": [
+            "How would you handle a user who begins speaking but then pauses before finishing their thought?",
+            "How would you prevent delayed synthesis chunks from playing after an interruption?"
+        ],
+        "evaluation_criteria": [
+            "Distinguishes speech detection from turn-taking decisions.",
+            "Addresses self-audio or echo as a source of false interruption.",
+            "Describes a responsive interruption path that cancels downstream work and playback.",
+            "Balances natural pauses against delayed end-of-turn detection.",
+            "Identifies race conditions or stale output in a streaming pipeline."
+        ],
+        "question_id": "VOICE-008",
+        "category": "voice_ai"
+    },
+    {
+        "topic": "Voice agent latency optimization",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "Users report that your voice agent feels slow even though average response time appears acceptable. How would you diagnose and optimize latency across the full voice interaction without causing a large drop in response quality?",
+        "reference_answer": "Instrument timestamps for audio capture, speech recognition, turn completion, model response, speech synthesis, and first audible playback. Examine percentiles and perceived milestones, especially time to first audio, rather than relying only on average end-to-end duration. Reduce avoidable waits by streaming recognition, model output, and synthesis where supported, and overlap independent work when correctness allows. Check network distance, queueing, and oversized audio chunks. Avoid optimizing one stage at the expense of another: aggressive endpointing can cut users off, while very small chunks can add overhead. Validate changes against task success and quality as well as latency.",
+        "expected_keywords": [
+            "time to first audio",
+            "latency instrumentation",
+            "percentiles",
+            "streaming",
+            "pipeline overlap",
+            "queueing",
+            "endpointing",
+            "quality trade-off"
+        ],
+        "follow_up_questions": [
+            "Which latency percentiles and user-visible milestones would you track, and why?",
+            "How would you test whether streaming a partial model response improves perceived speed without increasing errors?"
+        ],
+        "evaluation_criteria": [
+            "Decomposes latency across the voice interaction pipeline.",
+            "Uses appropriate distributions and user-visible milestones rather than averages alone.",
+            "Proposes plausible optimizations such as streaming, overlap, or reducing queueing.",
+            "Explains how latency improvements may affect accuracy, naturalness, or interruption behavior.",
+            "Includes a validation plan that measures both latency and quality."
+        ],
+        "question_id": "VOICE-009",
+        "category": "voice_ai"
+    },
+    {
+        "topic": "Voice agent evaluation",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "Your team is releasing a new voice-agent pipeline, and offline transcript accuracy has improved, but users still report missed turns and awkward responses. How would you evaluate the release and decide whether it is ready?",
+        "reference_answer": "Evaluate complete interactions, not just transcripts. Build a representative test set covering accents, noise, interruptions, pauses, and task types, then measure task completion, turn-taking errors, transcription quality, response relevance, and speech intelligibility. Track latency milestones such as time to first audio and end-of-turn delay. Combine automated checks with human review because naturalness and conversational appropriateness are difficult to capture with a single metric. Compare versions using the same cases and inspect failure examples. For rollout, use a limited, monitored release with privacy-conscious data handling and clear criteria for pausing or reverting.",
+        "expected_keywords": [
+            "end-to-end evaluation",
+            "task completion",
+            "turn-taking errors",
+            "transcription quality",
+            "speech intelligibility",
+            "latency metrics",
+            "human review",
+            "rollout monitoring"
+        ],
+        "follow_up_questions": [
+            "How would you create a test set that reflects real callers without exposing sensitive audio?",
+            "What metrics or failure patterns would trigger a rollback during a limited rollout?"
+        ],
+        "evaluation_criteria": [
+            "Evaluates end-to-end task outcomes in addition to transcript accuracy.",
+            "Includes turn-taking, speech quality, and latency measures.",
+            "Proposes representative test conditions and meaningful comparison between versions.",
+            "Uses human review where automated metrics do not capture conversational quality.",
+            "Addresses monitored rollout, rollback decisions, and privacy-conscious evaluation."
+        ],
+        "question_id": "VOICE-010",
+        "category": "voice_ai"
+    }
+]

@@ -1,0 +1,281 @@
+[
+    {
+        "topic": "Python data types and mutability",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What does it mean for a Python object to be mutable or immutable? Give examples, and explain what happens when you assign an object to a second variable and then modify it.",
+        "reference_answer": "A mutable object can be changed after it is created; a list and a dictionary are examples. An immutable object cannot be changed in place; integers, strings, and tuples are common examples. Assignment binds a variable name to an object rather than copying the object. Therefore, if two names refer to the same mutable object, changing it through either name is visible through both. With an immutable object, an operation that appears to change its value instead produces or binds to a different object. A shallow or deep copy is needed when independent mutable state is required.",
+        "expected_keywords": [
+            "mutable",
+            "immutable",
+            "object identity",
+            "assignment",
+            "reference",
+            "copy"
+        ],
+        "follow_up_questions": [
+            "If two variables refer to the same list, how could you create a separate list so changes to one do not affect the other?",
+            "Why can a tuple contain a list even though the tuple itself is immutable?"
+        ],
+        "evaluation_criteria": [
+            "Distinguishes changing an object from rebinding a variable.",
+            "Gives valid examples of mutable and immutable objects.",
+            "Explains how aliases to a mutable object observe the same changes.",
+            "Recognizes that copying may be needed for independent mutable state."
+        ],
+        "question_id": "PY-001",
+        "category": "python"
+    },
+    {
+        "topic": "Lists, tuples, sets and dictionaries",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "Compare Python lists, tuples, sets, and dictionaries. For each, describe the kind of data it represents and one situation where it is a suitable choice.",
+        "reference_answer": "A list is an ordered, mutable sequence that can contain repeated values, so it suits data that may change while preserving order. A tuple is an ordered sequence that is generally used for fixed collections of values; it is immutable, though it can contain mutable objects. A set holds unique, hashable elements and is useful for membership checks or removing duplicates, but it does not provide ordinary positional indexing. A dictionary maps unique, hashable keys to values and is useful for looking up information by a key. Lists and dictionaries are mutable; tuples and sets also have their own mutability considerations, with set elements required to be hashable.",
+        "expected_keywords": [
+            "ordered",
+            "mutable",
+            "immutable",
+            "unique elements",
+            "hashable",
+            "key-value mapping"
+        ],
+        "follow_up_questions": [
+            "Why can a list be used as a dictionary value but not as a dictionary key?",
+            "When might a set be a better choice than checking whether each item appears in a list?"
+        ],
+        "evaluation_criteria": [
+            "Accurately distinguishes sequences, sets, and mappings.",
+            "Identifies the ordering and mutability characteristics relevant to each type.",
+            "Explains uniqueness and hashability requirements for sets or dictionary keys.",
+            "Provides suitable use cases rather than treating the types as interchangeable."
+        ],
+        "question_id": "PY-002",
+        "category": "python"
+    },
+    {
+        "topic": "Object-oriented programming",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What are a class and an instance in Python? Explain how methods and attributes relate to an instance, and describe one benefit of using classes.",
+        "reference_answer": "A class defines a type of object, including the attributes and behavior its instances can have. An instance is a particular object created from that class. Attributes store data associated with an object, while methods define behavior and are typically functions that receive the instance as their first parameter, conventionally named `self`. Calling a method through an instance supplies that instance automatically. Classes can group related state and behavior behind a coherent interface, which can make code easier to organize and reuse. They are useful when the program has concepts with meaningful identity or behavior, but are not necessary for every problem.",
+        "expected_keywords": [
+            "class",
+            "instance",
+            "attribute",
+            "method",
+            "self",
+            "encapsulation"
+        ],
+        "follow_up_questions": [
+            "What is the difference between an instance attribute and a class attribute?",
+            "How would you decide whether a small piece of functionality needs a class or could be a function?"
+        ],
+        "evaluation_criteria": [
+            "Clearly distinguishes a class from an instance.",
+            "Explains the roles of attributes and methods.",
+            "Understands the conventional role of `self` in instance methods.",
+            "Describes a practical benefit of organizing state and behavior in a class."
+        ],
+        "question_id": "PY-003",
+        "category": "python"
+    },
+    {
+        "topic": "Decorators",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "Write or describe a decorator that logs a function's name before calling it and then returns the function's result unchanged. Explain how you would preserve the wrapped function's metadata and how arguments and exceptions should be handled.",
+        "reference_answer": "A decorator can accept a function and return a wrapper that logs the original function's name, calls it with the received positional and keyword arguments, and returns the result. For example, define `wrapper(*args, **kwargs)`, log `func.__name__`, and return `func(*args, **kwargs)`. Use `functools.wraps(func)` on the wrapper to preserve metadata such as the wrapped function's name and documentation. Do not catch exceptions unless the logging behavior explicitly requires it; allowing them to propagate preserves the function's normal error behavior. The decorator should avoid changing arguments or return values unless that is part of its contract.",
+        "expected_keywords": [
+            "decorator",
+            "wrapper",
+            "higher-order function",
+            "*args",
+            "**kwargs",
+            "functools.wraps",
+            "exception propagation"
+        ],
+        "follow_up_questions": [
+            "How would you modify the decorator so it accepts a configuration option, such as a logging prefix?",
+            "What can go wrong if the wrapper does not preserve the wrapped function's metadata?"
+        ],
+        "evaluation_criteria": [
+            "Describes a decorator that accepts and returns callable objects.",
+            "Forwards positional and keyword arguments to the wrapped function.",
+            "Returns the wrapped function's result and preserves its ordinary exception behavior.",
+            "Explains the purpose of `functools.wraps`.",
+            "Recognizes that a configurable decorator requires an additional level of function calls."
+        ],
+        "question_id": "PY-004",
+        "category": "python"
+    },
+    {
+        "topic": "Generators and iterators",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "Implement or describe a generator that reads a sequence of numbers and yields only the positive values, one at a time. Explain how a caller consumes it, what happens when it is exhausted, and why you might choose a generator over building a list.",
+        "reference_answer": "A generator function can loop over the input sequence and use `yield value` only when `value > 0`. Calling the function returns a generator iterator; the function body runs as values are requested, for example by a `for` loop or by calling `next`. Each `yield` suspends execution while retaining local state. Once there are no more values, iteration ends and a subsequent `next` raises `StopIteration`; a `for` loop handles this automatically. A generator avoids storing all filtered results at once, which can reduce memory use for large or streaming inputs. A list may be preferable when repeated indexing or multiple passes are needed.",
+        "expected_keywords": [
+            "generator function",
+            "yield",
+            "iterator",
+            "lazy evaluation",
+            "StopIteration",
+            "memory usage"
+        ],
+        "follow_up_questions": [
+            "How would the implementation change if the numbers came from a file or another one-pass source?",
+            "What would happen if a caller tried to iterate over the same exhausted generator a second time?"
+        ],
+        "evaluation_criteria": [
+            "Provides a correct filtering approach using `yield`.",
+            "Explains that generator execution produces values on demand and retains state between yields.",
+            "Understands normal iterator exhaustion and how `for` handles it.",
+            "Compares generator memory characteristics with the practical benefits of materializing a list."
+        ],
+        "question_id": "PY-005",
+        "category": "python"
+    },
+    {
+        "topic": "Exception handling",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are writing a function that reads a JSON configuration file, validates required fields, and returns a configuration object. How would you structure its exception handling so callers can distinguish file-access errors, malformed JSON, and invalid configuration, while still preserving useful debugging information?",
+        "reference_answer": "Catch exceptions at the boundary where you can add useful context or take a meaningful action. Handle file-access errors separately from JSON decoding errors, and represent validation failures with a clear application-specific exception or a documented validation result. When translating an exception, use exception chaining with `raise ... from exc` so the original cause remains available for debugging. Avoid catching broad exceptions such as `Exception` unless you re-raise unexpected failures or have a well-defined recovery policy. Keep cleanup in a `with` statement, and make the function's error contract clear to its callers.",
+        "expected_keywords": [
+            "specific exceptions",
+            "exception chaining",
+            "raise from",
+            "custom exception",
+            "context manager",
+            "error contract"
+        ],
+        "follow_up_questions": [
+            "When would you return a validation result instead of raising an exception?",
+            "How would you ensure a file is closed if parsing or validation fails?"
+        ],
+        "evaluation_criteria": [
+            "Distinguishes file-access, parsing, and validation failures.",
+            "Explains when to translate exceptions and how to preserve the original cause.",
+            "Avoids swallowing unexpected exceptions with overly broad handlers.",
+            "Describes reliable resource cleanup and a clear caller-facing error contract."
+        ],
+        "question_id": "PY-006",
+        "category": "python"
+    },
+    {
+        "topic": "Multithreading and multiprocessing",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "A Python program must process a large set of independent tasks. Some tasks make network requests, while others perform substantial CPU-bound calculations. How would you decide whether to use threads or processes, and what implementation concerns would you account for when distributing the work?",
+        "reference_answer": "For network-bound work, threads can overlap waiting for I/O and are often simpler than processes. For CPU-bound Python code, multiple processes can run on separate CPU cores and avoid the usual CPython GIL limitation on simultaneous execution of Python bytecode. Processes add startup, serialization, and inter-process communication costs, so tasks should be sufficiently coarse-grained. In either design, bound concurrency, handle task failures and cancellation, and avoid shared mutable state where possible. For processes, ensure worker inputs and results are serializable and account for platform-specific process startup behavior.",
+        "expected_keywords": [
+            "I/O-bound",
+            "CPU-bound",
+            "GIL",
+            "threading",
+            "multiprocessing",
+            "serialization",
+            "bounded concurrency"
+        ],
+        "follow_up_questions": [
+            "What problems can arise if a process-based design sends very small tasks to workers?",
+            "How might you coordinate access to a shared resource when using threads?"
+        ],
+        "evaluation_criteria": [
+            "Chooses threads or processes based on workload characteristics.",
+            "Explains the GIL's relevance without claiming it prevents all concurrency.",
+            "Accounts for process communication, serialization, and startup overhead.",
+            "Mentions bounded work, failure handling, or safe coordination of shared state."
+        ],
+        "question_id": "PY-007",
+        "category": "python"
+    },
+    {
+        "topic": "Async and await",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "An asynchronous Python service accepts requests and makes calls to several external APIs. During traffic spikes, latency rises and some requests exceed their deadlines. How would you investigate and redesign the async flow to improve responsiveness while ensuring that work is bounded, failures are handled, and cancellation does not leave resources in an inconsistent state?",
+        "reference_answer": "First determine whether the slow path is network waiting, blocking synchronous code, CPU work, or downstream saturation. Ensure the event loop is not blocked by synchronous I/O or long CPU work; use appropriate asynchronous clients, or isolate unavoidable blocking work. Bound concurrent requests with a semaphore or bounded worker queue, and apply per-call timeouts within an overall request deadline. Handle expected failures explicitly and decide whether partial results are acceptable. Propagate cancellation, and use `try/finally` or asynchronous context managers to release resources. Also measure queueing and downstream latency, since unbounded concurrency can worsen overload.",
+        "expected_keywords": [
+            "event loop",
+            "blocking I/O",
+            "bounded concurrency",
+            "semaphore",
+            "timeouts",
+            "cancellation",
+            "async context manager",
+            "backpressure"
+        ],
+        "follow_up_questions": [
+            "How would you handle a dependency that exposes only a blocking client library?",
+            "When might you return partial results rather than fail the entire request?"
+        ],
+        "evaluation_criteria": [
+            "Identifies event-loop blocking and distinguishes I/O waits from CPU-bound work.",
+            "Proposes bounded concurrency and deadline-aware timeout behavior.",
+            "Explains cancellation and cleanup of resources.",
+            "Considers overload, downstream health, and whether partial failures are acceptable."
+        ],
+        "question_id": "PY-008",
+        "category": "python"
+    },
+    {
+        "topic": "Memory management",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A long-running Python data-processing service shows steadily increasing memory usage, even after individual jobs finish. How would you investigate whether the cause is retained objects, reference cycles, allocator behavior, or native-extension allocations, and what changes might you make without disrupting service reliability?",
+        "reference_answer": "Start by reproducing the growth under representative load and measuring memory over time, distinguishing Python-tracked allocations from process resident memory. Use tools such as `tracemalloc` to compare allocation snapshots and identify Python allocation sites; inspect object retention, caches, global collections, closures, and references held by tasks or callbacks. Reference cycles are usually collected, but finalizers or other references can complicate collection. If Python-tracked memory is stable while resident memory grows, investigate native extensions and allocator behavior. Fix ownership or cache policies first, test under load, and avoid assuming that freeing Python objects immediately returns memory to the operating system.",
+        "expected_keywords": [
+            "tracemalloc",
+            "allocation snapshots",
+            "reference counting",
+            "cyclic garbage collection",
+            "object retention",
+            "resident memory",
+            "native allocations",
+            "cache bounds"
+        ],
+        "follow_up_questions": [
+            "Why might process resident memory remain high after Python objects are released?",
+            "What evidence would help distinguish an unbounded cache from a reference leak?"
+        ],
+        "evaluation_criteria": [
+            "Uses measurements to distinguish Python allocations from process-level memory.",
+            "Describes concrete ways to find retained objects and allocation sites.",
+            "Understands reference cycles and avoids treating garbage collection as a universal fix.",
+            "Considers native allocations, allocator behavior, and safe production rollout."
+        ],
+        "question_id": "PY-009",
+        "category": "python"
+    },
+    {
+        "topic": "Python performance optimization",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A Python service's response time has degraded after its input volume grew, but the team is unsure whether the bottleneck is algorithmic, I/O-related, or due to Python-level overhead. Describe how you would diagnose the problem and choose optimizations while preserving correctness and maintainability.",
+        "reference_answer": "Establish representative workloads and measure latency, throughput, and resource use before changing code. Profile the relevant execution path to identify where time is spent, and inspect algorithmic complexity, database or network waits, serialization, and repeated work. Fix inefficient algorithms or unnecessary I/O before applying local micro-optimizations. Consider batching, caching with explicit invalidation and size limits, or moving suitable numeric work to optimized native libraries. Validate each change with representative tests and profiling, and monitor production behavior. Trade-offs include memory use, cache staleness, dependency complexity, and reduced readability; optimization should target a measured bottleneck.",
+        "expected_keywords": [
+            "profiling",
+            "representative workload",
+            "algorithmic complexity",
+            "I/O bottleneck",
+            "batching",
+            "caching",
+            "correctness",
+            "trade-offs"
+        ],
+        "follow_up_questions": [
+            "How would you tell from measurements whether the bottleneck is CPU time or waiting on an external dependency?",
+            "What risks would you address before introducing a cache to improve response time?"
+        ],
+        "evaluation_criteria": [
+            "Begins with representative measurement rather than speculative optimization.",
+            "Uses profiling and considers algorithmic, I/O, and runtime overhead.",
+            "Prioritizes high-impact changes such as reducing repeated work or improving complexity.",
+            "Evaluates correctness, operational effects, and maintainability trade-offs."
+        ],
+        "question_id": "PY-010",
+        "category": "python"
+    }
+]

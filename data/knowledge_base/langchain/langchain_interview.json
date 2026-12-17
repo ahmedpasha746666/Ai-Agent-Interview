@@ -1,0 +1,285 @@
+[
+    {
+        "topic": "LangChain architecture",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What are the main building blocks of a LangChain application, and how can they work together to answer a user’s question?",
+        "reference_answer": "A LangChain application commonly combines a model with components that prepare inputs, provide context, and handle results. For example, a prompt template can format a question, a retriever can find relevant documents, and a chat model can use the formatted prompt and retrieved context to generate an answer. Output parsers or other application code can then interpret the model’s response. These components can be used individually or composed into a workflow. The architecture is modular, so developers can change components without necessarily rewriting the entire application.",
+        "expected_keywords": [
+            "model",
+            "prompt template",
+            "retriever",
+            "documents",
+            "composition",
+            "modularity"
+        ],
+        "follow_up_questions": [
+            "How might a retriever help a model answer questions about a company’s internal documents?",
+            "What is one benefit of keeping prompts and models as separate components?"
+        ],
+        "evaluation_criteria": [
+            "Identifies models and prompts as core components.",
+            "Explains how retrieval can provide relevant context.",
+            "Describes how components can be composed into a workflow.",
+            "Recognizes modularity without implying every application needs every component."
+        ],
+        "question_id": "LC-001",
+        "category": "langchain"
+    },
+    {
+        "topic": "Prompt templates",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What is a prompt template in LangChain, and why might you use one instead of constructing a prompt as a fixed string?",
+        "reference_answer": "A prompt template defines a reusable structure for a prompt, with variable fields filled in when the application runs. For example, a template might include placeholders for a user question and retrieved context. This separates prompt wording from runtime data, makes prompts easier to reuse, and helps an application provide inputs consistently. Templates can also make it clearer which values a workflow expects. They do not guarantee that a model will follow instructions, so prompt quality and model behavior still need to be evaluated.",
+        "expected_keywords": [
+            "reusable",
+            "variables",
+            "runtime inputs",
+            "formatting",
+            "prompt structure"
+        ],
+        "follow_up_questions": [
+            "What inputs might a prompt template need in a retrieval-augmented question-answering workflow?",
+            "What could happen if an application fails to supply a variable required by its prompt template?"
+        ],
+        "evaluation_criteria": [
+            "Explains that templates contain reusable prompt structure.",
+            "Describes variable substitution using runtime values.",
+            "Connects templates to consistency or maintainability.",
+            "Does not claim templates guarantee correct model output."
+        ],
+        "question_id": "LC-002",
+        "category": "langchain"
+    },
+    {
+        "topic": "LangChain Expression Language",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What is LangChain Expression Language (LCEL), and what does composing components with it let you express?",
+        "reference_answer": "LangChain Expression Language is a way to compose compatible LangChain components into runnable workflows. A typical sequence might format inputs with a prompt, pass the result to a model, and then process the model’s output. LCEL composition makes the data flow between steps explicit and allows a composed workflow to be used through common runnable operations. It can make pipelines easier to read and extend than manually coordinating every call, though developers still need to understand the inputs and outputs expected at each step.",
+        "expected_keywords": [
+            "composition",
+            "runnable",
+            "data flow",
+            "pipeline",
+            "prompt",
+            "model"
+        ],
+        "follow_up_questions": [
+            "Describe a simple sequence of components that could form an LCEL workflow.",
+            "Why is it important to understand the input and output types of each component in a composed workflow?"
+        ],
+        "evaluation_criteria": [
+            "Describes LCEL as a composition mechanism for runnable components.",
+            "Gives a plausible multi-step workflow.",
+            "Explains that outputs flow between steps.",
+            "Recognizes that component input and output expectations still matter."
+        ],
+        "question_id": "LC-003",
+        "category": "langchain"
+    },
+    {
+        "topic": "Runnable interfaces",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You have a runnable chain that processes independent inputs. How would you use the Runnable interface for a single input, a collection of inputs, and incremental output, and what practical considerations would affect your choice?",
+        "reference_answer": "For one input, use the runnable’s `invoke` operation; for multiple independent inputs, use `batch`; and when the workflow and its components support incremental output, use `stream`. Asynchronous alternatives are available for workflows that need to integrate with asynchronous application code. The choice depends on the interaction: batching can simplify processing collections, while streaming can reduce perceived wait time for users. Neither removes the need to consider model-provider limits, concurrency, error handling, and whether each component in the workflow can support the requested mode.",
+        "expected_keywords": [
+            "Runnable",
+            "invoke",
+            "batch",
+            "stream",
+            "asynchronous",
+            "concurrency",
+            "error handling"
+        ],
+        "follow_up_questions": [
+            "What would you investigate if a composed runnable works with `invoke` but not with `stream`?",
+            "How would you handle partial failures when processing a batch of independent inputs?"
+        ],
+        "evaluation_criteria": [
+            "Selects appropriate runnable operations for single, multiple, and incremental inputs.",
+            "Recognizes asynchronous use as an option when appropriate.",
+            "Notes that streaming behavior depends on component support.",
+            "Discusses operational concerns such as limits, concurrency, or failures."
+        ],
+        "question_id": "LC-004",
+        "category": "langchain"
+    },
+    {
+        "topic": "Output parsers",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "A chain must return a structured object from a model response, but the model sometimes produces malformed or incomplete output. How would you use an output parser and make the workflow robust?",
+        "reference_answer": "Choose an output parser that matches the desired representation, such as one that extracts structured data or parses JSON, and include its formatting instructions in the prompt when supported. Compose the parser after the model so it receives the model’s response and converts it into the application’s expected form. Treat parsing as a failure-prone boundary: validate required fields and types, handle parsing errors, and decide whether to retry, request a correction, or return a controlled failure. A parser helps interpret output but does not guarantee that the model follows the requested format.",
+        "expected_keywords": [
+            "output parser",
+            "structured output",
+            "JSON",
+            "formatting instructions",
+            "validation",
+            "parsing errors",
+            "retry"
+        ],
+        "follow_up_questions": [
+            "How would you distinguish a syntactically valid JSON response from one that is invalid for your application?",
+            "When might you choose a controlled failure instead of retrying a malformed response?"
+        ],
+        "evaluation_criteria": [
+            "Selects a parser based on the required output representation.",
+            "Explains how the parser fits after the model in a workflow.",
+            "Includes validation and error handling beyond parsing alone.",
+            "Recognizes that parsing does not guarantee model compliance.",
+            "Considers retries or controlled failures as trade-offs."
+        ],
+        "question_id": "LC-005",
+        "category": "langchain"
+    },
+    {
+        "topic": "Document loaders",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You need to build a LangChain ingestion pipeline for files from several sources, such as PDFs and web pages. How would you use document loaders and prepare the loaded documents for retrieval?",
+        "reference_answer": "Choose a loader appropriate to each source and normalize its output into LangChain documents containing text and useful metadata, such as source, page, or access scope. Validate that text is usable, handle malformed or inaccessible inputs, and record failures so ingestion can be retried without silently losing documents. Preserve stable source identifiers to support updates and deletion. Then split long text into chunks sized for the embedding model and retrieval task, carrying relevant metadata into each chunk. Chunk size and overlap involve a trade-off between context and retrieval precision, so validate them against representative queries.",
+        "expected_keywords": [
+            "document loaders",
+            "Document",
+            "metadata",
+            "source identifiers",
+            "error handling",
+            "text splitting",
+            "chunking"
+        ],
+        "follow_up_questions": [
+            "How would you update or delete previously ingested content when a source document changes?",
+            "What would you consider when choosing chunk size and overlap for your use case?"
+        ],
+        "evaluation_criteria": [
+            "Explains how loaders produce text and metadata suitable for downstream processing.",
+            "Addresses source identification and handling of ingestion failures.",
+            "Describes chunking as a deliberate step and recognizes its effect on retrieval.",
+            "Considers maintaining or updating ingested content rather than only performing a one-time load."
+        ],
+        "question_id": "LC-006",
+        "category": "langchain"
+    },
+    {
+        "topic": "Retrievers",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You have a vector store containing document chunks and need to retrieve useful context for a question-answering chain. How would you configure and evaluate a LangChain retriever?",
+        "reference_answer": "Start with a retriever backed by the vector store and choose a candidate count appropriate to the context budget. Use metadata filters where access scope or document attributes matter, and consider a score threshold so weak matches are not passed as evidence. If semantic search misses exact terms, combine it with lexical retrieval; a reranker can then improve the ordering of a larger candidate set. Test with representative queries and known relevant documents, measuring whether useful context is retrieved as well as answer quality. Increasing candidate count may improve recall but can add latency, noise, and prompt cost.",
+        "expected_keywords": [
+            "retriever",
+            "vector store",
+            "similarity search",
+            "metadata filtering",
+            "hybrid search",
+            "reranking",
+            "retrieval evaluation"
+        ],
+        "follow_up_questions": [
+            "How would you diagnose a case where the answer is correct in the corpus but is not being retrieved?",
+            "When might you use hybrid retrieval or a reranker instead of increasing the number of vector-search results?"
+        ],
+        "evaluation_criteria": [
+            "Connects retriever configuration to the vector store and downstream context budget.",
+            "Recognizes the roles of filtering, candidate selection, or relevance thresholds.",
+            "Explains when lexical or reranking approaches may complement vector search.",
+            "Proposes evaluation using representative queries and relevant-document judgments.",
+            "Identifies trade-offs involving recall, noise, latency, or prompt cost."
+        ],
+        "question_id": "LC-007",
+        "category": "langchain"
+    },
+    {
+        "topic": "Tool integration",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "An agent built with LangChain can use tools to look up customer records and issue refunds. Users report occasional incorrect refunds, and the tool backend is unreliable. How would you redesign the integration to make it safer and more reliable?",
+        "reference_answer": "Give each tool a narrow, explicit input schema and validate arguments before calling the backend. Enforce authorization and business rules in the tool service itself; the model must not be the security boundary. Separate read-only lookup from consequential refund actions, and require confirmation or another policy check before executing a refund. Use timeouts, bounded retries where safe, and idempotency controls to avoid duplicate actions. Return structured success and failure results that the agent can handle without guessing. Log tool calls with correlation identifiers while redacting sensitive data, and test invalid inputs, backend failures, and ambiguous requests.",
+        "expected_keywords": [
+            "tool schema",
+            "input validation",
+            "authorization",
+            "human confirmation",
+            "idempotency",
+            "timeouts",
+            "structured errors",
+            "audit logging"
+        ],
+        "follow_up_questions": [
+            "How would you prevent a retry from issuing the same refund more than once?",
+            "What should happen when the backend succeeds but the agent does not receive the response?"
+        ],
+        "evaluation_criteria": [
+            "Places authorization and business-rule enforcement outside the model.",
+            "Distinguishes low-risk lookup actions from consequential operations.",
+            "Addresses validation, confirmation, and safe handling of ambiguous requests.",
+            "Explains reliability measures such as timeouts, bounded retries, or idempotency.",
+            "Considers structured failure handling and privacy-aware auditability."
+        ],
+        "question_id": "LC-008",
+        "category": "langchain"
+    },
+    {
+        "topic": "Streaming responses",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "You are building a LangChain-powered assistant whose responses should stream to a web client. Some requests invoke tools, and users may cancel a response midway. How would you design the streaming path and handle these cases?",
+        "reference_answer": "Stream incremental output through an event path that the server can forward to the client, while distinguishing user-facing text from tool activity and final completion. Handle cancellation by stopping downstream work where possible and releasing resources; propagate disconnects rather than continuing expensive generation unnecessarily. Tool calls should be represented as explicit events, not exposed as if they were ordinary answer text. Define behavior for model or tool errors after partial output, and signal completion separately from token arrival. Account for buffering and backpressure so a slow client does not cause unbounded memory use. Validate the experience with real tool and cancellation flows.",
+        "expected_keywords": [
+            "streaming",
+            "events",
+            "cancellation",
+            "tool calls",
+            "partial output",
+            "backpressure",
+            "error handling"
+        ],
+        "follow_up_questions": [
+            "How would you communicate an error that occurs after the client has already received partial text?",
+            "What mechanisms would you use to avoid continuing generation after the client disconnects?"
+        ],
+        "evaluation_criteria": [
+            "Describes incremental delivery and distinguishes text, tool activity, and completion.",
+            "Addresses cancellation and resource cleanup across the request path.",
+            "Explains handling of errors after partial output.",
+            "Recognizes buffering or backpressure concerns for slow clients.",
+            "Considers the user-facing implications of streaming tool interactions."
+        ],
+        "question_id": "LC-009",
+        "category": "langchain"
+    },
+    {
+        "topic": "Callbacks and observability",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A production LangChain application has intermittent slow responses and occasional incorrect answers. The chain uses a retriever, an LLM, and tools. How would you use callbacks and observability to investigate and improve it?",
+        "reference_answer": "Instrument meaningful execution boundaries, including chain, retriever, model, and tool activity, so a request can be reconstructed as a trace. Use correlation identifiers and capture timings, errors, retrieval results or safe references to them, and available token or usage information. Compare slow and normal traces to locate whether latency comes from retrieval, model generation, or tool calls; inspect retrieval quality and inputs when investigating incorrect answers. Keep callback work lightweight and avoid blocking execution. Redact secrets and sensitive content, apply retention and access controls, and consider sampling high-volume traces while preserving useful error diagnostics.",
+        "expected_keywords": [
+            "callbacks",
+            "tracing",
+            "correlation identifiers",
+            "latency",
+            "retrieval diagnostics",
+            "error tracking",
+            "redaction",
+            "sampling"
+        ],
+        "follow_up_questions": [
+            "Which trace data would help distinguish a retrieval problem from a generation problem?",
+            "How would you balance diagnostic detail with privacy, storage cost, and callback overhead?"
+        ],
+        "evaluation_criteria": [
+            "Proposes tracing across the relevant chain components rather than logging only final responses.",
+            "Identifies timing and error data that can localize latency or failures.",
+            "Includes retrieval-related diagnostics when investigating answer quality.",
+            "Addresses callback overhead and production-scale observability.",
+            "Considers sensitive-data redaction, access, retention, or sampling."
+        ],
+        "question_id": "LC-010",
+        "category": "langchain"
+    }
+]

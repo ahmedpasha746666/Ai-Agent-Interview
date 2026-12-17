@@ -1,0 +1,36 @@
+# Environment
+.env
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+
+# Private candidate data
+data/resumes/
+data/job_descriptions/
+
+# Generated files
+storage/
+*.wav
+*.mp3
+*.db
+*.sqlite3
+*.log
+
+# Models
+models/
+.cache/
+
+# Vector database
+qdrant_storage/
+
+# Frontend
+node_modules/
+dist/

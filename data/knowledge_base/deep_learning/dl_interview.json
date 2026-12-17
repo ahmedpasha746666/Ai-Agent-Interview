@@ -1,0 +1,286 @@
+[
+    {
+        "topic": "Artificial neural networks",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What is an artificial neural network, and how do its layers and parameters contribute to producing a prediction?",
+        "reference_answer": "An artificial neural network is a model made of connected computational units organized into layers. The input layer receives features, hidden layers transform them, and the output layer produces a prediction. Connections have weights, and units commonly have biases; these parameters determine how inputs are combined. During a forward pass, the network applies transformations and activation functions layer by layer. Training adjusts the parameters to reduce a loss on examples. Networks can learn useful representations, but their effectiveness depends on data, architecture, and training choices.",
+        "expected_keywords": [
+            "layers",
+            "weights",
+            "biases",
+            "forward pass",
+            "loss",
+            "parameters"
+        ],
+        "follow_up_questions": [
+            "What role do hidden layers play in representing input data?",
+            "How does training change a network's weights?"
+        ],
+        "evaluation_criteria": [
+            "Explains the purpose of input, hidden, and output layers.",
+            "Identifies weights and biases as learnable parameters.",
+            "Describes how a forward pass produces a prediction.",
+            "Connects training to reducing a loss by adjusting parameters."
+        ],
+        "question_id": "DL-001",
+        "category": "deep_learning"
+    },
+    {
+        "topic": "Activation functions",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "Why do neural networks use activation functions, and how does an activation function affect what a network can learn?",
+        "reference_answer": "An activation function transforms a unit's input, often after a weighted sum and bias are computed. Its key purpose is to introduce nonlinearity. Without nonlinear activations, stacking layers of linear operations is still equivalent to one linear transformation, limiting the relationships the network can represent. Common choices include ReLU for hidden layers and sigmoid or softmax for certain output interpretations. The choice affects gradient flow and output behavior, so it depends on the task; no single activation is best in every setting.",
+        "expected_keywords": [
+            "nonlinearity",
+            "ReLU",
+            "sigmoid",
+            "softmax",
+            "gradient",
+            "linear transformation"
+        ],
+        "follow_up_questions": [
+            "What limitation would a network have if every layer used only linear transformations?",
+            "Why might sigmoid be appropriate for a binary classification output?"
+        ],
+        "evaluation_criteria": [
+            "Explains that activation functions introduce nonlinearity.",
+            "Recognizes that stacked linear layers remain equivalent to a linear transformation.",
+            "Gives a valid example of an activation and its possible use.",
+            "Notes that activation choice can affect gradients or output interpretation."
+        ],
+        "question_id": "DL-002",
+        "category": "deep_learning"
+    },
+    {
+        "topic": "Backpropagation",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What is backpropagation, and how does it help train a neural network?",
+        "reference_answer": "Backpropagation computes how the loss changes with respect to each trainable parameter in a neural network. It starts with a forward pass to obtain predictions and a loss, then applies the chain rule from the output layer back toward earlier layers. The resulting gradients indicate how changing each weight or bias would affect the loss locally. An optimizer uses those gradients to update parameters. Backpropagation computes gradients; it is not itself the update rule, and it does not guarantee that training will find a global minimum.",
+        "expected_keywords": [
+            "chain rule",
+            "loss",
+            "gradients",
+            "forward pass",
+            "parameters",
+            "optimizer"
+        ],
+        "follow_up_questions": [
+            "How does an optimizer use the gradients computed by backpropagation?",
+            "Why does backpropagation apply the chain rule from later layers toward earlier ones?"
+        ],
+        "evaluation_criteria": [
+            "Describes gradients as changes in loss with respect to parameters.",
+            "Explains the chain rule's role in propagating gradients through layers.",
+            "Distinguishes gradient computation from parameter updates.",
+            "Avoids claiming that backpropagation guarantees a global optimum."
+        ],
+        "question_id": "DL-003",
+        "category": "deep_learning"
+    },
+    {
+        "topic": "Gradient descent and optimizers",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are training a neural network and its loss decreases very slowly, with some instability between updates. How would you choose and tune an optimizer and its settings, and what would you monitor?",
+        "reference_answer": "I would first verify the data pipeline, loss, gradients, and parameter updates, then establish a baseline with a modest learning rate. Mini-batch SGD is a simple option, while momentum can smooth updates; Adam adapts step sizes per parameter and is often a practical starting point. I would tune the learning rate before changing many settings, inspect training and validation loss, and consider a schedule if progress plateaus. Very large steps can destabilize training, while very small ones slow it. Optimizer choice is task-dependent, so comparisons should use consistent data and evaluation.",
+        "expected_keywords": [
+            "learning rate",
+            "SGD",
+            "momentum",
+            "Adam",
+            "mini-batch",
+            "validation loss"
+        ],
+        "follow_up_questions": [
+            "What observations might suggest that the learning rate is too high or too low?",
+            "How would you distinguish overfitting from an optimizer that is not making progress?"
+        ],
+        "evaluation_criteria": [
+            "Proposes checking the data, loss, gradients, and update process before tuning.",
+            "Explains a reasonable optimizer choice and recognizes trade-offs.",
+            "Prioritizes learning-rate tuning and describes its effects.",
+            "Uses training and validation metrics to assess progress and generalization."
+        ],
+        "question_id": "DL-004",
+        "category": "deep_learning"
+    },
+    {
+        "topic": "Convolutional neural networks",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You need to build a CNN image classifier for images with multiple channels. Describe a practical model design, including how convolutions and downsampling contribute, and what trade-offs you would consider.",
+        "reference_answer": "I would feed the image tensor with its channel dimension into a sequence of convolutional blocks. Each convolution learns local filters that respond to spatial patterns, and nonlinear activations let the model combine those patterns. Padding and stride control spatial dimensions; pooling or strided convolutions can reduce resolution and computation, though aggressive downsampling may discard detail. Later blocks can use more channels to represent richer features. For classification, I could use global average pooling or flatten the feature map before a final classifier. I would choose depth and resolution based on data size, compute, and validation performance.",
+        "expected_keywords": [
+            "convolution",
+            "filters",
+            "channels",
+            "stride",
+            "padding",
+            "pooling",
+            "global average pooling"
+        ],
+        "follow_up_questions": [
+            "How do stride and padding affect the spatial dimensions of a feature map?",
+            "When might global average pooling be preferable to flattening a feature map?"
+        ],
+        "evaluation_criteria": [
+            "Explains how convolutions learn local spatial patterns and use input channels.",
+            "Describes the effects of stride, padding, or downsampling on feature-map dimensions.",
+            "Recognizes the computation-versus-detail trade-off in downsampling.",
+            "Presents a valid approach for turning extracted features into class predictions.",
+            "Connects architecture choices to data, compute, and validation results."
+        ],
+        "question_id": "DL-005",
+        "category": "deep_learning"
+    },
+    {
+        "topic": "Recurrent neural networks",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You need to implement an RNN classifier for variable-length sequences, such as customer event histories. How would you structure the model's inputs and hidden-state updates, handle padding, and produce a classification output?",
+        "reference_answer": "Represent each sequence as an ordered series of feature vectors and update a hidden state at each timestep using the current input and previous state. For classification, use an appropriate sequence representation, such as the final valid hidden state or a pooling of valid states, followed by a classification layer. Batch sequences with padding for efficiency, but ensure padded timesteps do not update the state or contribute to pooling or loss. In practice, use masking or packed sequences where supported. RNNs are straightforward for sequential dependencies, but long sequences can be difficult to train because gradients may vanish or explode.",
+        "expected_keywords": [
+            "hidden state",
+            "timestep",
+            "variable-length sequences",
+            "padding",
+            "masking",
+            "vanishing gradients",
+            "gradient clipping"
+        ],
+        "follow_up_questions": [
+            "How would you ensure padded timesteps do not affect the classification loss?",
+            "What symptoms might indicate vanishing or exploding gradients, and how could you address them?"
+        ],
+        "evaluation_criteria": [
+            "Explains the recurrent hidden-state update across timesteps.",
+            "Describes a valid sequence-to-classification representation.",
+            "Accounts for padding so it does not affect states, pooling, or loss.",
+            "Identifies a training challenge such as vanishing or exploding gradients and a suitable mitigation."
+        ],
+        "question_id": "DL-006",
+        "category": "deep_learning"
+    },
+    {
+        "topic": "LSTM and GRU",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are replacing a basic RNN with an LSTM or GRU for a sequence prediction task. How would you choose between them, handle their recurrent states in a training loop, and compare the alternatives fairly?",
+        "reference_answer": "Both LSTMs and GRUs use gates to control information flow and can help model longer dependencies than a basic RNN. An LSTM maintains a hidden state and a separate cell state, while a GRU combines these roles into a simpler state structure. A GRU may use fewer parameters and compute, while an LSTM's additional state and gates can be useful for some tasks; neither is universally better. Keep state handling consistent with the task, resetting or carrying states at appropriate sequence boundaries. Compare them using the same data splits, preprocessing, training budget, and evaluation metrics, then assess both quality and resource cost.",
+        "expected_keywords": [
+            "LSTM",
+            "GRU",
+            "gates",
+            "hidden state",
+            "cell state",
+            "sequence boundaries",
+            "parameter count",
+            "fair comparison"
+        ],
+        "follow_up_questions": [
+            "When processing a long sequence in chunks, when would you carry recurrent state between chunks and when would you reset it?",
+            "What measurements besides validation accuracy would help you decide between an LSTM and a GRU?"
+        ],
+        "evaluation_criteria": [
+            "Accurately distinguishes the LSTM cell state from the GRU state structure.",
+            "Explains the role of gates in controlling information flow.",
+            "Frames model choice as task-dependent rather than claiming one is always superior.",
+            "Proposes a controlled comparison that includes relevant quality and computational measures."
+        ],
+        "question_id": "DL-007",
+        "category": "deep_learning"
+    },
+    {
+        "topic": "Transformer architecture",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A team plans to serve a Transformer model on long documents, but inference latency and memory use are too high. How would you investigate the bottlenecks and choose changes to the attention, model, or serving setup without compromising task quality unnecessarily?",
+        "reference_answer": "First profile prefill and decoding separately, measuring latency, memory, throughput, and quality across representative sequence lengths and batch sizes. Standard self-attention has computation and attention-memory costs that grow quadratically with sequence length, so practical options include reducing context length with retrieval or chunking, using a suitable sparse or otherwise more efficient attention approach, or selecting a smaller model. For autoregressive decoding, a key-value cache avoids recomputing prior keys and values but consumes memory. Batching and lower-precision inference may improve throughput or memory use, subject to hardware support and numerical validation. Test each change against task-specific quality and tail-latency requirements.",
+        "expected_keywords": [
+            "self-attention",
+            "sequence length",
+            "quadratic complexity",
+            "key-value cache",
+            "prefill",
+            "decoding",
+            "batching",
+            "quantization",
+            "quality-latency trade-off"
+        ],
+        "follow_up_questions": [
+            "How would you determine whether prefill or autoregressive decoding is the dominant latency bottleneck?",
+            "What quality and systems tests would you require before deploying a lower-precision or reduced-context configuration?"
+        ],
+        "evaluation_criteria": [
+            "Identifies how standard attention costs scale with sequence length.",
+            "Separates relevant inference phases and proposes measuring representative workloads.",
+            "Explains trade-offs among context reduction, attention changes, caching, model size, and serving techniques.",
+            "Requires validation of quality, memory, throughput, and latency rather than optimizing a single metric."
+        ],
+        "question_id": "DL-008",
+        "category": "deep_learning"
+    },
+    {
+        "topic": "Transfer learning",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "You must adapt a pretrained language model to a specialized domain with limited labeled data and a strict GPU budget. How would you choose between a frozen feature extractor, parameter-efficient fine-tuning, and full fine-tuning, and how would you validate the resulting system?",
+        "reference_answer": "Start by establishing a baseline with the pretrained model and a simple task head or prompt-based approach, using a domain-representative validation set. A frozen backbone is inexpensive and helps reveal whether its representations are adequate, but may not adapt enough to domain language. Parameter-efficient methods such as adapters or low-rank updates train a small number of parameters and can balance adaptation with memory and storage constraints. Full fine-tuning offers broader adaptation but costs more and may overfit small datasets or cause catastrophic forgetting. Compare approaches with identical data splits and task metrics, check for leakage and domain coverage, and evaluate operational constraints and relevant failure cases before deployment.",
+        "expected_keywords": [
+            "pretrained model",
+            "frozen backbone",
+            "parameter-efficient fine-tuning",
+            "adapters",
+            "low-rank updates",
+            "full fine-tuning",
+            "overfitting",
+            "catastrophic forgetting",
+            "validation set"
+        ],
+        "follow_up_questions": [
+            "How would you design validation data to detect whether improvements generalize across domain subgroups?",
+            "What signs would suggest that the pretrained representations are insufficient and a frozen feature extractor is not enough?"
+        ],
+        "evaluation_criteria": [
+            "Compares adaptation strategies in terms of trainable parameters, resource cost, and adaptation capacity.",
+            "Recognizes risks associated with limited labeled data, including overfitting and forgetting.",
+            "Proposes a fair validation process using representative data and task-appropriate metrics.",
+            "Includes checks for generalization, leakage, and deployment constraints."
+        ],
+        "question_id": "DL-009",
+        "category": "deep_learning"
+    },
+    {
+        "topic": "Regularization and normalization",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A deep model overfits a small training dataset, and training becomes unstable when the batch size is reduced to fit accelerator memory. How would you diagnose the problems and decide whether to use dropout, weight decay, data augmentation, batch normalization, or layer normalization?",
+        "reference_answer": "Separate generalization problems from optimization instability by examining training and validation curves, gradient behavior, and performance across data subsets. Dropout, weight decay, and realistic data augmentation can reduce overfitting through different mechanisms, but each needs validation because excessive regularization can cause underfitting or distort the task. Batch normalization uses batch statistics during training and can become noisy with very small batches; synchronized statistics or another normalization choice may be appropriate depending on the setup. Layer normalization operates within each example and is less dependent on batch size. Change one factor at a time where practical, tune on held-out data, and verify inference behavior and calibration.",
+        "expected_keywords": [
+            "overfitting",
+            "weight decay",
+            "dropout",
+            "data augmentation",
+            "batch normalization",
+            "layer normalization",
+            "small batch",
+            "training and validation curves",
+            "underfitting"
+        ],
+        "follow_up_questions": [
+            "Why can batch normalization behave poorly with very small or variable batch sizes, and what alternatives or mitigations could you test?",
+            "How would you distinguish excessive regularization from an optimization or data-quality problem?"
+        ],
+        "evaluation_criteria": [
+            "Uses training and validation evidence to distinguish overfitting from optimization instability.",
+            "Explains the different purposes and trade-offs of regularization techniques.",
+            "Accurately describes batch normalization's dependence on batch statistics and contrasts it with layer normalization.",
+            "Proposes controlled validation and checks for underfitting and inference-time consistency."
+        ],
+        "question_id": "DL-010",
+        "category": "deep_learning"
+    }
+]

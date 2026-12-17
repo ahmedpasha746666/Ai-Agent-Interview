@@ -1,0 +1,294 @@
+[
+    {
+        "topic": "Docker images and containers",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What is the difference between a Docker image and a Docker container, and how are they related?",
+        "reference_answer": "A Docker image is a packaged, read-only template containing an application, its dependencies, and configuration needed to start it. A container is a running, isolated instance created from an image, with its own writable layer and runtime state. Multiple containers can be created from the same image, and their writable changes are generally separate. Images are built and distributed, while containers are started, stopped, and removed. Persisting important data outside a container, such as with a volume, helps ensure it survives container replacement.",
+        "expected_keywords": [
+            "image",
+            "container",
+            "read-only layers",
+            "writable layer",
+            "runtime",
+            "volume"
+        ],
+        "follow_up_questions": [
+            "What happens to data written only to a container's writable layer when that container is removed?",
+            "Why might you run multiple containers from the same image?"
+        ],
+        "evaluation_criteria": [
+            "Distinguishes a packaged image from a running container.",
+            "Explains that containers are created from images and can have separate runtime state.",
+            "Recognizes that container-local writable data may not persist after removal.",
+            "Identifies volumes or another external persistence mechanism as a way to retain data."
+        ],
+        "question_id": "DEVOPS-001",
+        "category": "deployment"
+    },
+    {
+        "topic": "Docker Compose",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What problem does Docker Compose solve, and how does it describe an application made up of multiple containers?",
+        "reference_answer": "Docker Compose helps define and run applications that consist of multiple related containers, such as a web service and a database. A Compose configuration describes services and can specify their images or build contexts, ports, environment settings, networks, and volumes. Compose then coordinates those services as an application, making local development and repeatable setup easier than managing each container manually. It is not itself a container orchestrator for large-scale production needs; teams may use a platform such as Kubernetes when they need broader scheduling, scaling, and recovery capabilities.",
+        "expected_keywords": [
+            "services",
+            "Compose configuration",
+            "multi-container application",
+            "ports",
+            "volumes",
+            "networks"
+        ],
+        "follow_up_questions": [
+            "How could a Compose configuration let an application container reach a database container?",
+            "When might a team choose Kubernetes rather than Docker Compose?"
+        ],
+        "evaluation_criteria": [
+            "Explains Compose's role in defining and running related containers.",
+            "Describes services and gives appropriate examples of configurable settings.",
+            "Recognizes the value of repeatable setup for development or testing.",
+            "Distinguishes Compose's common use from broader production orchestration needs."
+        ],
+        "question_id": "DEVOPS-002",
+        "category": "deployment"
+    },
+    {
+        "topic": "Kubernetes architecture",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "At a high level, what are the roles of the Kubernetes control plane and worker nodes?",
+        "reference_answer": "The control plane manages the cluster's desired state and makes scheduling and coordination decisions. It includes components such as the API server, which exposes the cluster interface, and a scheduler, which selects nodes for workloads. Worker nodes run application workloads, usually in Pods, and include components that communicate with the control plane and manage containers through a container runtime. Kubernetes continually works to bring the observed state closer to the desired state declared by users. This separation allows users to describe workloads without manually assigning every container to a machine.",
+        "expected_keywords": [
+            "control plane",
+            "worker nodes",
+            "API server",
+            "scheduler",
+            "Pods",
+            "desired state",
+            "container runtime"
+        ],
+        "follow_up_questions": [
+            "What is a Pod, and how does it relate to a worker node?",
+            "What does it mean for Kubernetes to reconcile desired and observed state?"
+        ],
+        "evaluation_criteria": [
+            "Differentiates management responsibilities from workload execution.",
+            "Identifies the API server or scheduler as a control-plane component.",
+            "Explains that worker nodes run Pods or application workloads.",
+            "Describes Kubernetes as working toward a declared desired state."
+        ],
+        "question_id": "DEVOPS-003",
+        "category": "deployment"
+    },
+    {
+        "topic": "CI/CD pipelines",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are setting up a CI/CD pipeline for a web service. Describe the stages you would implement from a code change through production deployment, including how you would reduce the risk of releasing a faulty change.",
+        "reference_answer": "A practical pipeline can start with checkout and dependency installation, followed by formatting or static checks, unit tests, and integration tests. If those pass, it builds a versioned artifact, such as a container image, and publishes it to a registry. Deployment can first target a staging environment, where smoke tests and health checks validate the service. Production rollout should use the same tested artifact, with staged traffic or another controlled rollout where feasible. Keep credentials in a secure secret store, require appropriate approvals when needed, and define monitoring and rollback procedures. More stages improve feedback and safety but can increase pipeline time and maintenance.",
+        "expected_keywords": [
+            "continuous integration",
+            "continuous delivery",
+            "automated tests",
+            "artifact",
+            "container image",
+            "staging",
+            "health checks",
+            "rollback",
+            "secrets"
+        ],
+        "follow_up_questions": [
+            "How would you ensure the artifact deployed to production is the same one tested in staging?",
+            "What signals would you monitor during a staged rollout, and what might trigger a rollback?"
+        ],
+        "evaluation_criteria": [
+            "Presents a coherent sequence from code validation to deployment.",
+            "Includes meaningful automated testing and artifact creation or handling.",
+            "Explains a way to validate changes before or during production rollout.",
+            "Addresses secure credential handling and/or monitoring and recovery.",
+            "Recognizes the trade-off between additional safeguards and pipeline complexity or duration."
+        ],
+        "question_id": "DEVOPS-004",
+        "category": "deployment"
+    },
+    {
+        "topic": "Model serving",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You have a trained model that needs to serve predictions to an application. Describe how you would implement and deploy a basic model-serving service, including how you would validate requests and monitor its behavior.",
+        "reference_answer": "I would package the model artifact with a service that loads it at startup and exposes a prediction endpoint using the team's chosen web framework. The endpoint should validate input shape, types, and required fields, then return a clearly defined response or an appropriate error. I would version the model and API, keep artifacts and configuration separate from secrets, and containerize the service for repeatable deployment. Readiness and liveness checks should reflect whether the process can serve requests and is functioning. Monitor latency, error rates, resource use, and prediction or input drift where appropriate. Replicas and batching can improve capacity, but batching may add latency and larger models may need specialized infrastructure.",
+        "expected_keywords": [
+            "model artifact",
+            "prediction endpoint",
+            "input validation",
+            "API versioning",
+            "containerization",
+            "health checks",
+            "latency",
+            "error rate",
+            "batching"
+        ],
+        "follow_up_questions": [
+            "How would you handle loading a large model so that deployments remain reliable and requests do not reach an unready instance?",
+            "When might dynamic batching improve serving efficiency, and what user-facing trade-off can it introduce?"
+        ],
+        "evaluation_criteria": [
+            "Describes a workable service boundary for loading a model and accepting prediction requests.",
+            "Includes input validation and clear handling of invalid requests.",
+            "Addresses deployment concerns such as artifact versioning, packaging, or readiness.",
+            "Identifies relevant operational metrics or model-specific monitoring.",
+            "Explains a valid capacity or latency trade-off, such as replicas or batching."
+        ],
+        "question_id": "DEVOPS-005",
+        "category": "deployment"
+    },
+    {
+        "topic": "Application monitoring",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are adding monitoring to a production web application. What metrics, logs, and traces would you instrument, and how would you use them to detect and diagnose a service degradation?",
+        "reference_answer": "I would start with user-facing service indicators: request rate, error rate, and latency distributions such as p50, p95, and p99. I would also monitor saturation signals such as CPU, memory, connection pools, and queue depth, plus business-specific success measures. Structured logs should include a request or trace identifier and relevant, non-sensitive context. Distributed traces help locate latency across service boundaries. I would define actionable alerts around service-level objectives rather than alerting on every metric fluctuation, then use dashboards and traces to distinguish dependency failures, resource pressure, and application defects. High-cardinality labels and sensitive data should be controlled.",
+        "expected_keywords": [
+            "SLI/SLO",
+            "latency percentiles",
+            "error rate",
+            "saturation",
+            "structured logging",
+            "distributed tracing",
+            "alerting",
+            "cardinality"
+        ],
+        "follow_up_questions": [
+            "How would you investigate a rise in p99 latency when the average latency remains stable?",
+            "What risks arise from using user IDs or request IDs as metric labels, and how would you preserve useful diagnostic context?"
+        ],
+        "evaluation_criteria": [
+            "Identifies user-facing metrics and useful resource or saturation signals.",
+            "Explains how logs and traces complement metrics during diagnosis.",
+            "Connects alerts to actionable thresholds or service objectives.",
+            "Recognizes cardinality and sensitive-data risks in instrumentation."
+        ],
+        "question_id": "DEVOPS-006",
+        "category": "deployment"
+    },
+    {
+        "topic": "Model drift",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "A deployed classification model's business outcomes have worsened, but ground-truth labels arrive several weeks late. Describe how you would monitor for model drift and decide whether to investigate or retrain.",
+        "reference_answer": "I would monitor input and prediction distributions against a documented baseline, segmenting by meaningful cohorts and checking for changes in missingness, ranges, and feature relationships. These signals can reveal data or concept changes, but distribution shift alone does not prove a loss of predictive quality. I would track delayed labels when they arrive, compare performance with confidence intervals and relevant business metrics, and validate suspected issues against a stable evaluation set. Alerts should trigger investigation, not automatic retraining. Retraining should require data-quality checks, leakage prevention, representative validation, and a controlled rollout with a rollback path.",
+        "expected_keywords": [
+            "data drift",
+            "concept drift",
+            "prediction distribution",
+            "delayed labels",
+            "baseline",
+            "cohort analysis",
+            "validation set",
+            "rollback"
+        ],
+        "follow_up_questions": [
+            "How would you distinguish a harmless change in input distribution from a change that harms model performance?",
+            "What safeguards would you add before allowing a drift signal to trigger model retraining?"
+        ],
+        "evaluation_criteria": [
+            "Distinguishes observable distribution changes from actual performance degradation.",
+            "Accounts for delayed labels and cohort-level analysis.",
+            "Proposes reliable baselines and data-quality checks.",
+            "Avoids treating drift alerts as sufficient justification for automatic retraining."
+        ],
+        "question_id": "DEVOPS-007",
+        "category": "deployment"
+    },
+    {
+        "topic": "GPU inference optimization",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "An AI inference service is missing its latency objective during traffic spikes. GPU utilization is often low between bursts but reaches saturation during them, and requests have variable input sizes. How would you diagnose and optimize the service while preserving reliability?",
+        "reference_answer": "I would first measure end-to-end and stage-level latency, throughput, queue time, batch formation time, GPU utilization and memory, and host-side preprocessing or transfer costs. I would identify whether the bottleneck is queuing, CPU work, data movement, or GPU execution before changing the model. Candidate optimizations include bounded dynamic batching, concurrency tuning, suitable precision or compilation where supported, and reducing unnecessary input work. Each change needs accuracy and tail-latency validation on representative inputs. I would enforce queue limits and deadlines, scale or shed load when capacity is exceeded, and retain a tested fallback or rollback path.",
+        "expected_keywords": [
+            "profiling",
+            "tail latency",
+            "dynamic batching",
+            "GPU utilization",
+            "memory",
+            "host-to-device transfer",
+            "precision",
+            "backpressure",
+            "accuracy validation"
+        ],
+        "follow_up_questions": [
+            "How would you choose a batching policy when larger batches improve throughput but increase request wait time?",
+            "What measurements and validation would you require before deploying lower-precision inference?"
+        ],
+        "evaluation_criteria": [
+            "Proposes measurements that isolate queueing, host, transfer, and GPU bottlenecks.",
+            "Balances throughput improvements against latency and memory constraints.",
+            "Includes accuracy checks for model or precision changes.",
+            "Addresses overload behavior, bounded queues, and rollback."
+        ],
+        "question_id": "DEVOPS-008",
+        "category": "deployment"
+    },
+    {
+        "topic": "Secrets management",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A production AI service needs credentials for a cloud data store and an external model provider. Several environments and deployment pipelines are involved, and the team is concerned about both accidental exposure and service disruption during rotation. Propose a secrets-management approach.",
+        "reference_answer": "I would keep secrets out of source code, container images, logs, and ordinary configuration, and use a managed secret store or equivalent trusted system with narrowly scoped identities. Workloads should obtain only the credentials they need, ideally through workload identity, and access should be auditable and environment-specific. Rotation should support overlap: issue a new credential, deploy consumers, verify use, then revoke the old one. I would define expiry and rotation ownership, test recovery procedures, and alert on suspicious access. Deployment pipelines should receive only the minimum required access, while redaction and incident procedures reduce exposure if a secret leaks.",
+        "expected_keywords": [
+            "secret store",
+            "least privilege",
+            "workload identity",
+            "credential rotation",
+            "audit logging",
+            "environment separation",
+            "redaction",
+            "incident response"
+        ],
+        "follow_up_questions": [
+            "How would you rotate a credential safely if the external provider does not support two simultaneously valid credentials?",
+            "What controls would you put around secret access from CI/CD pipelines compared with production workloads?"
+        ],
+        "evaluation_criteria": [
+            "Keeps credentials out of code, images, logs, and broadly accessible configuration.",
+            "Applies least privilege and separates access by workload and environment.",
+            "Describes a safe rotation and verification process.",
+            "Includes auditing, leak mitigation, and operational recovery considerations."
+        ],
+        "question_id": "DEVOPS-009",
+        "category": "deployment"
+    },
+    {
+        "topic": "Production AI system reliability",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A customer-facing AI feature depends on a model-serving service, a retrieval store, and an external API. During incidents, requests sometimes time out or return low-quality answers. Design a reliability approach that addresses both service availability and output quality.",
+        "reference_answer": "I would define separate service and quality indicators: availability, latency, timeout rate, and dependency health alongside measures such as retrieval coverage, groundedness or task-specific quality, and user feedback where available. Each dependency needs timeouts, bounded retries with backoff and jitter, and circuit breaking or equivalent isolation to avoid cascading failures. I would provide graceful degradation, such as a limited response or safe non-AI path, and make failures observable without logging sensitive prompts. Quality changes require evaluation on representative cases and controlled rollout. Versioned components, canaries, rollback procedures, and incident playbooks help restore service while preserving safety.",
+        "expected_keywords": [
+            "SLO",
+            "dependency isolation",
+            "timeouts",
+            "bounded retries",
+            "circuit breaker",
+            "graceful degradation",
+            "quality evaluation",
+            "canary",
+            "rollback"
+        ],
+        "follow_up_questions": [
+            "How would you design a fallback when the retrieval store is unavailable but the model-serving service remains healthy?",
+            "How would you detect a quality regression that does not change latency or availability metrics?"
+        ],
+        "evaluation_criteria": [
+            "Monitors service reliability and AI output quality as distinct concerns.",
+            "Explains dependency-failure controls that limit cascading outages.",
+            "Provides a safe degradation or fallback strategy.",
+            "Includes controlled deployment, quality validation, and rollback planning.",
+            "Considers privacy when collecting diagnostic data."
+        ],
+        "question_id": "DEVOPS-010",
+        "category": "deployment"
+    }
+]

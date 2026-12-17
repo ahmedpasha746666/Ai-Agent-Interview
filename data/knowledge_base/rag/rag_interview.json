@@ -1,0 +1,291 @@
+[
+    {
+        "topic": "RAG architecture",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What is retrieval-augmented generation (RAG), and what are the main steps in a basic RAG system?",
+        "reference_answer": "RAG combines information retrieval with language-model generation. A typical system first prepares source documents by cleaning and splitting them into chunks, then converts the chunks into embeddings and stores them in a searchable index. When a user asks a question, the system embeds the query, retrieves relevant chunks, and includes them as context in a prompt to the language model. The model generates an answer grounded in that context. RAG can make answers more current or domain-specific, but retrieval quality, context limits, and source quality affect its reliability.",
+        "expected_keywords": [
+            "retrieval",
+            "generation",
+            "documents",
+            "embeddings",
+            "index",
+            "query",
+            "context",
+            "grounding"
+        ],
+        "follow_up_questions": [
+            "How does RAG differ from fine-tuning a language model?",
+            "What could cause a RAG system to give an incorrect answer even when its language model is capable?"
+        ],
+        "evaluation_criteria": [
+            "Explains that RAG retrieves external information and uses it during generation.",
+            "Describes the basic document preparation, indexing, retrieval, and generation flow.",
+            "Identifies at least one benefit and one limitation of RAG.",
+            "Recognizes that answer quality depends on retrieved context as well as the language model."
+        ],
+        "question_id": "RAG-001",
+        "category": "rag"
+    },
+    {
+        "topic": "Document loading and preprocessing",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "Why do documents need to be loaded and preprocessed before they are used in a RAG system, and what are some common preprocessing steps?",
+        "reference_answer": "Documents arrive in different formats and may contain noise that makes retrieval less effective. Loading extracts usable text and, where possible, metadata such as title, source, and page number. Preprocessing can normalize encoding, remove repeated headers or irrelevant boilerplate, handle empty or corrupted content, and preserve useful structure such as headings. It is important not to discard meaningful context or provenance. Clean, structured inputs improve later chunking and retrieval, while careless preprocessing can remove information needed to answer questions or make it difficult to trace an answer back to its source.",
+        "expected_keywords": [
+            "document loading",
+            "text extraction",
+            "metadata",
+            "normalization",
+            "boilerplate",
+            "structure",
+            "provenance",
+            "data quality"
+        ],
+        "follow_up_questions": [
+            "Why might preserving page numbers or document titles be useful after loading?",
+            "What would you check if a PDF loader produced empty or garbled text?"
+        ],
+        "evaluation_criteria": [
+            "Explains that loading extracts content from source formats for downstream processing.",
+            "Names reasonable preprocessing steps such as cleanup or normalization.",
+            "Recognizes the value of preserving metadata and document structure.",
+            "Notes the trade-off between removing noise and accidentally removing useful information."
+        ],
+        "question_id": "RAG-002",
+        "category": "rag"
+    },
+    {
+        "topic": "Document chunking strategies",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What is document chunking in RAG, and how can chunk size affect retrieval and answer generation?",
+        "reference_answer": "Chunking divides long documents into smaller passages that can be indexed and retrieved independently. Smaller chunks can make retrieval more focused and reduce irrelevant context, but may omit surrounding details needed to interpret a passage. Larger chunks preserve more context and may reduce fragmentation, but can include unrelated material and consume more of the model's context window. Chunk boundaries should respect document structure where practical, such as paragraphs or sections. Some systems use overlap between adjacent chunks to retain boundary context, though too much overlap can create redundant results and increase storage.",
+        "expected_keywords": [
+            "chunking",
+            "chunk size",
+            "context",
+            "retrieval",
+            "boundaries",
+            "overlap",
+            "redundancy",
+            "context window"
+        ],
+        "follow_up_questions": [
+            "When might splitting on section headings be preferable to splitting at a fixed character length?",
+            "What symptoms could indicate that chunks are too small or too large?"
+        ],
+        "evaluation_criteria": [
+            "Defines chunking as splitting documents into retrievable passages.",
+            "Explains a meaningful trade-off between smaller and larger chunks.",
+            "Describes the purpose and possible cost of overlapping chunks.",
+            "Recognizes that document structure and downstream context limits influence chunking choices."
+        ],
+        "question_id": "RAG-003",
+        "category": "rag"
+    },
+    {
+        "topic": "Text embeddings",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are implementing semantic retrieval for a collection of support articles. How would you create and use text embeddings for the articles and incoming queries, and what would you verify before comparing them?",
+        "reference_answer": "I would preprocess and chunk the articles, then use an embedding model to turn each chunk into a numeric vector and store that vector with the chunk text and metadata. At query time, I would embed the user's query with a compatible model and retrieve vectors that are close under the chosen similarity measure, such as cosine similarity or dot product. I would verify that query and document vectors use the same embedding space and dimensionality, and follow the model's normalization requirements. I would also test representative queries, since semantic similarity is not the same as factual relevance.",
+        "expected_keywords": [
+            "embedding model",
+            "vector",
+            "query embedding",
+            "similarity measure",
+            "cosine similarity",
+            "dimensionality",
+            "normalization",
+            "semantic retrieval"
+        ],
+        "follow_up_questions": [
+            "What problems could arise if document vectors were created with one embedding model and queries with another?",
+            "How would you assess whether retrieved results are relevant for real support queries?"
+        ],
+        "evaluation_criteria": [
+            "Describes embedding both document chunks and queries in a compatible vector space.",
+            "Explains that a similarity measure is used to retrieve nearby vectors.",
+            "Identifies important compatibility checks, such as model consistency and vector dimensionality.",
+            "Recognizes that similarity scores alone do not guarantee factual or task-specific relevance."
+        ],
+        "question_id": "RAG-004",
+        "category": "rag"
+    },
+    {
+        "topic": "Vector databases",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You need to build a vector search index for a knowledge base that supports filtering by product and access permissions. What information would you store, and how would you retrieve results for a user query?",
+        "reference_answer": "For each indexed chunk, I would store its embedding, text or a reliable reference to the text, and metadata such as document ID, product, source location, and access-control attributes. I would embed the user's query with the compatible embedding model and issue a nearest-neighbor search using the selected distance or similarity measure. I would apply metadata filters so results match the product and the user's permissions, rather than relying on the prompt to enforce access. I would test filter behavior, update and deletion paths, and retrieval relevance. The design also balances fast approximate search against retrieval accuracy and operational complexity.",
+        "expected_keywords": [
+            "vector database",
+            "embedding",
+            "nearest-neighbor search",
+            "metadata",
+            "metadata filters",
+            "access control",
+            "distance metric",
+            "index updates"
+        ],
+        "follow_up_questions": [
+            "How would you ensure that a user cannot retrieve chunks from documents they are not authorized to access?",
+            "What trade-offs might you consider when choosing approximate nearest-neighbor search over exact search?"
+        ],
+        "evaluation_criteria": [
+            "Identifies embeddings, chunk content or references, and useful metadata as stored information.",
+            "Explains query embedding and nearest-neighbor retrieval at a practical level.",
+            "Applies product and permission constraints as retrieval filters or an equivalent secure mechanism.",
+            "Recognizes operational and relevance considerations such as updates, deletions, and search accuracy versus speed."
+        ],
+        "question_id": "RAG-005",
+        "category": "rag"
+    },
+    {
+        "topic": "Similarity search",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You have embedded document chunks in a vector database and need to retrieve the most relevant chunks for a user query. How would you implement similarity search, and what choices would you consider when selecting the similarity metric and result count?",
+        "reference_answer": "Embed the query using the same embedding model and compatible preprocessing used for the document chunks, then retrieve the top-k vectors according to a chosen similarity measure. Common choices include cosine similarity, dot product, and Euclidean distance; the appropriate choice depends on the model’s embedding behavior and how vectors are normalized. Tune k using representative queries: too few results can omit evidence, while too many can add irrelevant context and increase cost. Also consider metadata filters, index recall and latency, and whether retrieved results should pass a relevance threshold. Validate choices against retrieval quality and downstream answer quality rather than assuming a metric or k is universally best.",
+        "expected_keywords": [
+            "embeddings",
+            "cosine similarity",
+            "dot product",
+            "Euclidean distance",
+            "top-k",
+            "metadata filtering",
+            "recall"
+        ],
+        "follow_up_questions": [
+            "How would you diagnose poor retrieval when relevant chunks exist in the index but are not returned?",
+            "What changes when vectors are normalized before using dot product?"
+        ],
+        "evaluation_criteria": [
+            "Describes embedding the query compatibly with indexed documents.",
+            "Explains similarity metric choices without claiming one is universally best.",
+            "Discusses the trade-off between result count, relevance, and downstream context cost.",
+            "Mentions a practical validation or tuning approach."
+        ],
+        "question_id": "RAG-006",
+        "category": "rag"
+    },
+    {
+        "topic": "Hybrid search",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "Implement a retrieval approach for a RAG system where users ask both conceptual questions and questions containing exact product names or identifiers. How would you combine dense vector retrieval with lexical search, and how would you tune the combination?",
+        "reference_answer": "Run dense retrieval to find semantically related passages and lexical retrieval, such as BM25, to favor exact terms, names, and identifiers. Combine their ranked results using a method such as reciprocal rank fusion, or normalize scores before applying a weighted combination; raw scores from different systems may not be directly comparable. Deduplicate overlapping chunks and preserve useful source metadata. Tune retrieval depth and fusion parameters on representative queries that include both semantic paraphrases and exact-match cases. Evaluate not only whether relevant passages appear in the candidates, but also whether the final ranking improves answer quality and latency. Hybrid search adds complexity and compute, so retain it only when it helps.",
+        "expected_keywords": [
+            "dense retrieval",
+            "lexical retrieval",
+            "BM25",
+            "reciprocal rank fusion",
+            "score normalization",
+            "deduplication",
+            "retrieval evaluation"
+        ],
+        "follow_up_questions": [
+            "Why can directly adding dense and lexical scores produce a poor ranking?",
+            "How would you decide whether to use reciprocal rank fusion or a weighted score combination?"
+        ],
+        "evaluation_criteria": [
+            "Explains the complementary strengths of semantic and lexical retrieval.",
+            "Identifies a viable result-fusion strategy and its relevant trade-offs.",
+            "Addresses tuning with representative query types and evaluation data.",
+            "Accounts for duplicate results and operational cost."
+        ],
+        "question_id": "RAG-007",
+        "category": "rag"
+    },
+    {
+        "topic": "Query rewriting",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A support assistant uses conversation history to answer follow-up questions, but retrieval often fails on short queries such as “What about the enterprise plan?” because the relevant context appeared several turns earlier. Design a query-rewriting approach that improves retrieval without changing the user’s intent or introducing unsupported details.",
+        "reference_answer": "Use conversation history to produce a standalone retrieval query that resolves references and includes only established context, such as the product or feature already under discussion. Keep the original query and rewritten query available for tracing. A robust pipeline can retrieve with both when ambiguity is high, then merge or rerank candidates; rewriting alone is cheaper but can silently distort intent. Instruct the rewriting model not to answer the question or add facts, and handle low-confidence or contradictory context by asking for clarification or falling back to the original query. Evaluate rewrite fidelity and retrieval quality on multi-turn examples, including ambiguous references, topic changes, and cases where the history should not influence retrieval.",
+        "expected_keywords": [
+            "conversation history",
+            "standalone query",
+            "coreference resolution",
+            "intent preservation",
+            "query expansion",
+            "fallback",
+            "rewrite evaluation"
+        ],
+        "follow_up_questions": [
+            "How would you prevent stale conversation context from contaminating retrieval after a topic change?",
+            "What signals or test cases would you use to detect a rewrite that changes the user’s intent?"
+        ],
+        "evaluation_criteria": [
+            "Describes resolving references using relevant conversation context.",
+            "Addresses the risk of adding unsupported information or changing intent.",
+            "Provides a fallback or ambiguity-handling strategy.",
+            "Proposes evaluation covering both rewrite quality and retrieval outcomes.",
+            "Recognizes trade-offs between single-query rewriting and retrieving from multiple queries."
+        ],
+        "question_id": "RAG-008",
+        "category": "rag"
+    },
+    {
+        "topic": "Cross-encoder reranking",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A RAG service retrieves a broad candidate set quickly, but relevant evidence is often buried below the chunks sent to the language model. Propose a cross-encoder reranking stage, including how you would choose its position in the pipeline and manage its latency and failure risks.",
+        "reference_answer": "Retrieve a candidate set using a fast first-stage method, then score each query-chunk pair with a cross-encoder that jointly processes both texts. Sort candidates by these relevance scores and pass a limited, possibly deduplicated set to generation. This can improve ranking because the model can compare query and passage directly, but scoring many pairs is more expensive and slower than vector search. Keep the candidate set large enough to give reranking useful evidence, yet bounded to meet latency and compute budgets. Measure retrieval and end-to-end answer quality, including latency. Add timeouts or a fallback to the original ranking so reranker failures do not make retrieval unavailable.",
+        "expected_keywords": [
+            "cross-encoder",
+            "candidate set",
+            "query-passage scoring",
+            "reranking",
+            "latency",
+            "fallback",
+            "end-to-end evaluation"
+        ],
+        "follow_up_questions": [
+            "How would you choose the initial candidate-set size and the number of chunks sent to generation?",
+            "What would you monitor to distinguish reranker quality problems from first-stage retrieval problems?"
+        ],
+        "evaluation_criteria": [
+            "Correctly describes joint query-passage scoring and reranking of retrieved candidates.",
+            "Explains why the reranker follows a cheaper retrieval stage.",
+            "Discusses candidate-set size, latency, and compute trade-offs.",
+            "Includes a meaningful fallback or failure-handling strategy.",
+            "Proposes evaluating both ranking quality and downstream answer quality."
+        ],
+        "question_id": "RAG-009",
+        "category": "rag"
+    },
+    {
+        "topic": "RAG evaluation and optimization",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A production RAG assistant has rising inference costs and users report both unsupported answers and missed relevant documents. Design an evaluation and optimization plan that identifies where the failures occur and reduces cost without sacrificing answer quality.",
+        "reference_answer": "Build a representative, versioned test set with queries, relevant evidence, and expected answer properties, including difficult and unanswerable cases. Evaluate retrieval separately using measures such as recall at k and ranking quality, then assess generation for factual support, correctness, and appropriate abstention. Inspect failures by stage—query processing, retrieval, context selection, and generation—rather than changing prompts blindly. To reduce cost, test smaller contexts, tuned retrieval depth, caching, and less expensive models or rerankers where quality remains acceptable. Compare changes through controlled evaluations and, where appropriate, staged production rollout. Track latency, cost, and quality together, and use human review or reference-based checks because automated metrics can miss important grounding errors.",
+        "expected_keywords": [
+            "RAG evaluation",
+            "retrieval recall",
+            "ranking quality",
+            "groundedness",
+            "abstention",
+            "cost optimization",
+            "latency",
+            "staged rollout"
+        ],
+        "follow_up_questions": [
+            "How would you construct a test set that reveals both retrieval failures and unsupported generation?",
+            "Which optimizations would you test first if latency and cost are constrained but the quality threshold is fixed?"
+        ],
+        "evaluation_criteria": [
+            "Separates retrieval evaluation from generation and grounding evaluation.",
+            "Proposes representative test cases, including unanswerable or difficult queries.",
+            "Uses failure analysis to target the responsible pipeline stage.",
+            "Balances quality, latency, and cost when proposing optimizations.",
+            "Includes controlled validation and appropriate production monitoring."
+        ],
+        "question_id": "RAG-010",
+        "category": "rag"
+    }
+]

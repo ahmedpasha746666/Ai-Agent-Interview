@@ -1,0 +1,279 @@
+[
+    {
+        "topic": "StateGraph architecture",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What is a StateGraph in LangGraph, and how do its main parts work together when a graph runs?",
+        "reference_answer": "A StateGraph defines a workflow whose steps operate on shared state. The state schema describes the data available to the workflow. Nodes are functions that read state and return updates, while edges determine which node runs next. A graph may have ordinary edges for fixed transitions and conditional edges for decisions based on state. After defining the workflow, you compile it into a runnable graph and provide initial state when invoking it. This structure makes control flow explicit and lets an application combine deterministic steps with model or tool calls.",
+        "expected_keywords": [
+            "state schema",
+            "nodes",
+            "edges",
+            "state updates",
+            "compile",
+            "invoke"
+        ],
+        "follow_up_questions": [
+            "How does a node communicate its result to the next node?",
+            "Why might a graph include both deterministic nodes and model-calling nodes?"
+        ],
+        "evaluation_criteria": [
+            "Explains that the graph operates over shared state.",
+            "Distinguishes nodes, which perform work, from edges, which direct execution.",
+            "Describes compilation and invocation at a high level.",
+            "Recognizes that graph structure makes workflow control flow explicit."
+        ],
+        "question_id": "LG-001",
+        "category": "langgraph"
+    },
+    {
+        "topic": "Agent state",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What does state represent in a LangGraph agent, and what kinds of information might it contain?",
+        "reference_answer": "State is the data passed through an agent graph as it executes. It can contain conversation messages, user inputs, intermediate results, tool outputs, or flags used to choose the next step. The graph's state schema describes the fields nodes can read and update. A node generally returns an update rather than replacing the entire state, and the graph applies that update according to each field's reducer behavior. Keeping state explicit helps nodes coordinate and makes it easier to inspect how information flows through a workflow.",
+        "expected_keywords": [
+            "shared state",
+            "state schema",
+            "messages",
+            "node updates",
+            "reducers",
+            "information flow"
+        ],
+        "follow_up_questions": [
+            "What is one benefit of keeping intermediate results in graph state?",
+            "How can a node update one field without discarding unrelated state?"
+        ],
+        "evaluation_criteria": [
+            "Describes state as data shared across graph execution.",
+            "Gives relevant examples of state fields.",
+            "Explains that nodes read state and return updates.",
+            "Connects the schema and reducer behavior to how updates are applied."
+        ],
+        "question_id": "LG-002",
+        "category": "langgraph"
+    },
+    {
+        "topic": "Nodes and edges",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "In a LangGraph workflow, what is the difference between a node and an edge?",
+        "reference_answer": "A node represents a unit of work, such as transforming state, calling a model, or invoking a tool. It reads the current state and returns an update. An edge represents control flow: it specifies which node should execute after the current one. A normal edge expresses a fixed transition, while a conditional edge selects a destination based on a routing decision. A graph also needs a way to identify where execution begins and when it should finish. Separating work from routing makes the workflow easier to understand and modify.",
+        "expected_keywords": [
+            "node",
+            "edge",
+            "unit of work",
+            "state update",
+            "control flow",
+            "conditional edge"
+        ],
+        "follow_up_questions": [
+            "Give an example of a task that belongs in a node rather than an edge.",
+            "When would a conditional edge be more appropriate than a fixed edge?"
+        ],
+        "evaluation_criteria": [
+            "Clearly distinguishes computation from control flow.",
+            "Explains that nodes can read and update state.",
+            "Distinguishes fixed transitions from conditional routing.",
+            "Uses a technically sound example of each concept."
+        ],
+        "question_id": "LG-003",
+        "category": "langgraph"
+    },
+    {
+        "topic": "Conditional routing",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are building a support agent that should answer simple questions directly, send account-specific requests to a lookup tool, and stop when a final answer is ready. How would you design the conditional routing in a LangGraph workflow?",
+        "reference_answer": "I would have a routing node inspect the current state and return a clear route, such as direct response, account lookup, or finish. Conditional edges from that node would map each route to the corresponding response node, lookup node, or graph termination. The lookup node would store its result in state, then connect to a response node that uses the result to formulate an answer. I would define a safe fallback for unrecognized routes, validate that required account data is present before lookup, and avoid routing solely on untrusted or ambiguous text without appropriate checks.",
+        "expected_keywords": [
+            "conditional edges",
+            "routing node",
+            "route decision",
+            "state",
+            "tool node",
+            "fallback",
+            "termination"
+        ],
+        "follow_up_questions": [
+            "How would you handle a lookup result indicating that the account could not be found?",
+            "What would you do if the routing decision is missing or does not match a configured route?"
+        ],
+        "evaluation_criteria": [
+            "Proposes a routing decision based on graph state.",
+            "Maps each supported route to an appropriate next step.",
+            "Explains how tool output reaches the response step through state.",
+            "Includes a sensible fallback or handling for invalid routes.",
+            "Accounts for missing or invalid input before calling the lookup tool."
+        ],
+        "question_id": "LG-004",
+        "category": "langgraph"
+    },
+    {
+        "topic": "State reducers",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "A graph has a list-valued state field for collected search results. Several nodes may contribute results, but the default update behavior would replace the field. How would you configure and use a reducer so contributions are combined safely?",
+        "reference_answer": "I would define a reducer for that state field that combines the existing list with each incoming list, and associate it with the field in the state schema. Nodes would return only their new results for that field; the graph would apply the reducer to produce the accumulated value. I would also decide whether duplicates should be retained or removed, and ensure that the result ordering is appropriate for the workflow. If multiple branches can update the field, the reducer should behave predictably when their updates are combined. Fields without a custom reducer generally use replacement-style updates.",
+        "expected_keywords": [
+            "state field",
+            "reducer",
+            "combine updates",
+            "replacement behavior",
+            "parallel branches",
+            "deterministic"
+        ],
+        "follow_up_questions": [
+            "How would you adapt the reducer if duplicate search results should appear only once?",
+            "What properties should a reducer have when updates may arrive from parallel branches?"
+        ],
+        "evaluation_criteria": [
+            "Explains the difference between replacement and reducer-based updates.",
+            "Describes associating a combining function with the relevant state field.",
+            "Understands that nodes can return incremental contributions.",
+            "Considers duplicate handling and output ordering.",
+            "Recognizes the need for predictable behavior when branches contribute updates."
+        ],
+        "question_id": "LG-005",
+        "category": "langgraph"
+    },
+    {
+        "topic": "Checkpointing",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You have a LangGraph workflow that should resume after a process restart. How would you add checkpointing, and how would you ensure a resumed run loads the correct conversation state?",
+        "reference_answer": "Compile the graph with a checkpointer configured for the application's persistence needs, then invoke or resume it with a stable thread identifier in the configurable portion of the run configuration. The checkpointer saves graph state at execution boundaries, allowing a later run for the same thread to continue from persisted state rather than starting over. Choose an appropriate backend and plan for retention, access control, and operational durability. Checkpointing does not by itself make external side effects exactly-once, so use idempotency or other safeguards when resuming nodes that call external systems.",
+        "expected_keywords": [
+            "checkpointer",
+            "thread_id",
+            "graph state",
+            "persistence",
+            "resume",
+            "idempotency"
+        ],
+        "follow_up_questions": [
+            "What considerations would guide your choice between an in-memory checkpointer and a persistent backend?",
+            "How would you handle a node that sends a payment or notification if a run may resume after the node executes?"
+        ],
+        "evaluation_criteria": [
+            "Explains that the graph must be compiled with a checkpointer to persist execution state.",
+            "Identifies a stable thread identifier as necessary to retrieve the intended state.",
+            "Distinguishes persisted graph state from durable storage of application data outside the graph.",
+            "Recognizes that resumed execution can interact with external side effects and proposes safeguards."
+        ],
+        "question_id": "LG-006",
+        "category": "langgraph"
+    },
+    {
+        "topic": "Conversation memory",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "A LangGraph chatbot must remember recent messages within a conversation while keeping prompts bounded in size. How would you represent and manage that memory in the graph?",
+        "reference_answer": "Represent conversation messages in graph state, commonly with a message-aware state field, and use a checkpointer with a stable thread identifier to retain that state across turns. Before calling the model, apply a deliberate context policy: for example, keep recent messages, summarize older exchanges, or retrieve only relevant facts. These approaches trade fidelity against token use and latency. Treat long-term user facts separately from the active conversation history, store them with suitable access controls, and load only what is relevant. Do not assume a checkpoint automatically provides semantic search or an effective memory policy.",
+        "expected_keywords": [
+            "graph state",
+            "messages",
+            "checkpointer",
+            "thread_id",
+            "context window",
+            "summarization",
+            "long-term memory"
+        ],
+        "follow_up_questions": [
+            "How would you decide which older messages to summarize or discard?",
+            "How could you keep user-specific facts available across separate conversation threads?"
+        ],
+        "evaluation_criteria": [
+            "Describes storing conversation messages in graph state and persisting them by thread.",
+            "Proposes a concrete strategy for bounding model context.",
+            "Explains relevant trade-offs among retaining, summarizing, and retrieving information.",
+            "Distinguishes conversation checkpoints from separately designed long-term memory."
+        ],
+        "question_id": "LG-007",
+        "category": "langgraph"
+    },
+    {
+        "topic": "Human-in-the-loop interrupts",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A LangGraph workflow drafts a high-impact account change and must wait for a human to approve or reject it before proceeding. Design the interrupt and resume flow, including what happens if the service restarts while awaiting approval.",
+        "reference_answer": "Persist the workflow with a checkpointer and invoke LangGraph's interrupt mechanism at the approval boundary, after recording enough state to present the proposed change and its context. The graph pauses and returns control so the application can collect a decision. After approval or rejection, resume the same thread using a resume command carrying the decision; the resumed graph should validate that decision before taking action. Persist approval records and make the eventual account-change operation idempotent. On restart, recover the pending thread and approval status rather than treating a missing in-memory request as approval.",
+        "expected_keywords": [
+            "interrupt",
+            "checkpointer",
+            "resume",
+            "Command",
+            "thread_id",
+            "approval validation",
+            "idempotency"
+        ],
+        "follow_up_questions": [
+            "How would you prevent an approval from being applied to a different or stale proposed change?",
+            "What would you do if the human decision is received but the process fails before the graph records it?"
+        ],
+        "evaluation_criteria": [
+            "Places an interrupt at a clear approval boundary and explains how the application collects the decision.",
+            "Explains resuming the same persisted thread with the supplied human response.",
+            "Addresses restart recovery and treats approval as explicit, validated input.",
+            "Identifies duplicate or stale external actions as risks and proposes suitable safeguards."
+        ],
+        "question_id": "LG-008",
+        "category": "langgraph"
+    },
+    {
+        "topic": "Multi-agent orchestration",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "You are building a LangGraph system that answers complex research questions using specialist agents for retrieval, analysis, and synthesis. How would you orchestrate the agents, and how would you control handoffs, shared state, and failure cases?",
+        "reference_answer": "Choose an orchestration pattern based on the task: a supervisor can route work and synthesize results, while explicit handoffs can suit workflows where a specialist controls the next step. Define clear state fields and contracts for each agent, including what evidence or result it must return, and avoid letting agents overwrite unrelated state. Add routing conditions, bounded execution, and validation of specialist outputs. Parallel work can reduce latency when tasks are independent, but adds coordination and merge complexity. Include timeouts or error paths and a fallback when a specialist fails or returns insufficient evidence.",
+        "expected_keywords": [
+            "supervisor",
+            "handoff",
+            "shared state",
+            "routing",
+            "agent contracts",
+            "parallel execution",
+            "fallback"
+        ],
+        "follow_up_questions": [
+            "When would you prefer a supervisor-style graph over explicit agent handoffs?",
+            "How would you combine parallel specialist results when they disagree or have different evidence quality?"
+        ],
+        "evaluation_criteria": [
+            "Selects an orchestration pattern and relates it to the workflow's control requirements.",
+            "Defines state ownership or contracts that make agent inputs and outputs understandable.",
+            "Considers routing, bounded execution, and validation rather than relying on unconstrained agent behavior.",
+            "Discusses coordination costs and failure or fallback behavior."
+        ],
+        "question_id": "LG-009",
+        "category": "langgraph"
+    },
+    {
+        "topic": "Loop termination and error handling",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A LangGraph agent can repeatedly call tools, and in production some requests loop indefinitely or fail transiently. How would you design termination and error handling so the workflow remains safe and diagnosable?",
+        "reference_answer": "Make normal termination explicit in the graph: route to an end state when the task is complete, and track a bounded number of tool or reasoning iterations so a policy can stop or ask for help when progress stalls. Configure an execution recursion limit as a guardrail, not as the primary stopping condition. Handle expected tool failures with explicit state and recovery or fallback routes; use retries only for operations where retrying is appropriate and safe. Record structured errors and relevant execution context for diagnosis, while avoiding sensitive data in logs. Return a clear partial-result or failure outcome when recovery is exhausted.",
+        "expected_keywords": [
+            "termination condition",
+            "iteration limit",
+            "recursion limit",
+            "error state",
+            "retry",
+            "fallback",
+            "observability"
+        ],
+        "follow_up_questions": [
+            "How would you distinguish a transient tool failure from a permanent or invalid-request error?",
+            "What information would you log to diagnose a stuck workflow without exposing sensitive user data?"
+        ],
+        "evaluation_criteria": [
+            "Describes explicit graph termination and a separate bound on repeated work.",
+            "Uses the recursion limit as a safety guard rather than the sole workflow policy.",
+            "Distinguishes recoverable failures from cases requiring a fallback or terminal outcome.",
+            "Considers retry safety, observability, and privacy when diagnosing failures."
+        ],
+        "question_id": "LG-010",
+        "category": "langgraph"
+    }
+]

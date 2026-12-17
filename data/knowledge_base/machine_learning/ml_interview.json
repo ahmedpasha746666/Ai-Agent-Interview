@@ -1,0 +1,287 @@
+[
+    {
+        "topic": "Supervised and unsupervised learning",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What distinguishes supervised learning from unsupervised learning? Give an example of a task suited to each.",
+        "reference_answer": "Supervised learning uses examples that include both input features and target labels. The model learns a relationship from the inputs to the targets, as in predicting house prices or classifying emails as spam. Unsupervised learning works with data that has no provided target labels and aims to discover structure, such as grouping customers into clusters or finding lower-dimensional representations. The choice depends on the goal and available data: supervised learning needs suitable labels, while unsupervised results can be harder to evaluate because there may be no known correct answer.",
+        "expected_keywords": [
+            "labeled data",
+            "features",
+            "target",
+            "classification",
+            "regression",
+            "clustering",
+            "structure"
+        ],
+        "follow_up_questions": [
+            "How might you evaluate a clustering result when there are no ground-truth labels?",
+            "Could a project use both supervised and unsupervised learning? Give an example."
+        ],
+        "evaluation_criteria": [
+            "Explains that supervised learning uses labeled examples and unsupervised learning does not use target labels.",
+            "Gives a technically appropriate example of each approach.",
+            "Recognizes that the learning objective and evaluation approach differ.",
+            "Acknowledges that the task and available data guide the choice."
+        ],
+        "question_id": "ML-001",
+        "category": "machine_learning"
+    },
+    {
+        "topic": "Linear and logistic regression",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "How do linear regression and logistic regression differ in the kinds of predictions they make and how those predictions are interpreted?",
+        "reference_answer": "Linear regression predicts a continuous numeric value, such as a temperature or sale price, by modeling a relationship between features and the target. Logistic regression is commonly used for classification: it models a probability for a class, often by applying a logistic function to a linear combination of features. A decision threshold can convert that probability into a class label, though the threshold need not be 0.5. Despite its name, logistic regression is generally a classification method. The appropriate model depends on whether the target is continuous or categorical and on the task's evaluation needs.",
+        "expected_keywords": [
+            "continuous target",
+            "classification",
+            "probability",
+            "logistic function",
+            "threshold",
+            "features"
+        ],
+        "follow_up_questions": [
+            "Why might a team choose a classification threshold other than 0.5?",
+            "What could happen if a linear regression model were used directly to predict class probabilities?"
+        ],
+        "evaluation_criteria": [
+            "Identifies linear regression with continuous-valued predictions.",
+            "Explains that logistic regression can estimate class probabilities.",
+            "Distinguishes predicted probabilities from thresholded class labels.",
+            "Connects model choice to the target and task."
+        ],
+        "question_id": "ML-002",
+        "category": "machine_learning"
+    },
+    {
+        "topic": "Decision trees and random forests",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "How does a decision tree make predictions, and how does a random forest build on that approach?",
+        "reference_answer": "A decision tree makes predictions by applying a sequence of feature-based splits, moving an example through branches until it reaches a leaf that provides a prediction. Trees can represent nonlinear relationships and are often relatively easy to inspect, but a deep tree may fit noise and vary substantially with the training data. A random forest combines predictions from many trees trained with randomness in their data or feature choices. Averaging for regression or voting for classification often reduces variance compared with a single tree, though the combined model is usually less straightforward to interpret.",
+        "expected_keywords": [
+            "feature-based splits",
+            "branches",
+            "leaves",
+            "overfitting",
+            "random forest",
+            "variance",
+            "voting",
+            "averaging"
+        ],
+        "follow_up_questions": [
+            "What effect can limiting a tree's depth have on its predictions?",
+            "Why might a random forest be less interpretable than a single decision tree?"
+        ],
+        "evaluation_criteria": [
+            "Describes how a tree routes examples through feature-based splits to a prediction.",
+            "Explains that a random forest combines multiple trees.",
+            "Identifies a benefit of combining trees, such as reduced variance.",
+            "Recognizes a trade-off involving interpretability or model complexity."
+        ],
+        "question_id": "ML-003",
+        "category": "machine_learning"
+    },
+    {
+        "topic": "Gradient boosting",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You need to build a gradient-boosted model for a tabular prediction task. Describe how you would train it, choose key settings, and check that it generalizes.",
+        "reference_answer": "I would first define a suitable train/validation split that reflects how the model will be used, keeping any test data separate for final evaluation. Gradient boosting builds an additive model sequentially: each new weak learner, commonly a tree, is trained to improve the current model's errors according to the chosen loss. I would tune settings such as tree depth, number of boosting steps, and learning rate using validation performance. A smaller learning rate may require more steps. I would monitor for overfitting and consider early stopping or regularization, while checking for data leakage and comparing against a simple baseline.",
+        "expected_keywords": [
+            "additive model",
+            "sequential learners",
+            "loss",
+            "learning rate",
+            "tree depth",
+            "validation",
+            "early stopping",
+            "data leakage"
+        ],
+        "follow_up_questions": [
+            "What signs in training and validation performance would suggest that boosting has begun to overfit?",
+            "How would you change your validation strategy if examples were time-dependent?"
+        ],
+        "evaluation_criteria": [
+            "Explains that learners are added sequentially to improve the current model under a loss.",
+            "Selects relevant settings to tune and describes a reasonable validation-based approach.",
+            "Addresses generalization with monitoring, regularization, or early stopping.",
+            "Recognizes the importance of data splitting and avoiding leakage.",
+            "Accepts other sound implementation and validation strategies."
+        ],
+        "question_id": "ML-004",
+        "category": "machine_learning"
+    },
+    {
+        "topic": "Overfitting and underfitting",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "A model performs poorly on both training and validation data. In another experiment, training performance is strong but validation performance is poor. How would you diagnose and address each case?",
+        "reference_answer": "Poor performance on both training and validation data often indicates underfitting, although data quality, label noise, or a flawed evaluation setup could also be responsible. I would check the data and baseline, then consider adding useful features, increasing model capacity, or reducing excessive regularization. Strong training performance paired with poor validation performance suggests overfitting or a distribution mismatch. I would inspect the split and data leakage risks, then consider stronger regularization, a simpler model, more representative training data, or data augmentation where appropriate. I would compare changes using a consistent validation protocol rather than relying on training performance alone.",
+        "expected_keywords": [
+            "underfitting",
+            "overfitting",
+            "training performance",
+            "validation performance",
+            "regularization",
+            "model capacity",
+            "data quality",
+            "distribution mismatch"
+        ],
+        "follow_up_questions": [
+            "How could a misleading train/validation split make these diagnoses unreliable?",
+            "What evidence would help distinguish overfitting from a shift in the validation data distribution?"
+        ],
+        "evaluation_criteria": [
+            "Relates poor performance on both sets to possible underfitting while considering other causes.",
+            "Relates a large train-validation gap to possible overfitting or distribution mismatch.",
+            "Proposes appropriate, distinct interventions for the two patterns.",
+            "Includes checks for data quality, leakage, or evaluation setup.",
+            "Uses validation evidence to assess changes rather than relying only on training results."
+        ],
+        "question_id": "ML-005",
+        "category": "machine_learning"
+    },
+    {
+        "topic": "Cross-validation",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are building a model from a dataset with a binary target and independent rows. Describe how you would use cross-validation to compare several candidate models, including how you would choose the number of folds and avoid data leakage during preprocessing.",
+        "reference_answer": "I would reserve a final test set if the dataset is large enough, then use stratified k-fold cross-validation on the remaining training data so each fold has a similar class balance. Five folds is a common practical starting point; the choice depends on dataset size, compute, and the variance of the estimate. For every fold, fit preprocessing steps—such as imputation, scaling, and feature selection—only on that fold’s training portion, then transform its validation portion. A pipeline helps enforce this separation. Compare models using an appropriate metric and consistent folds, and perform tuning within cross-validation or use nested cross-validation when an unbiased estimate after extensive tuning is important.",
+        "expected_keywords": [
+            "stratified k-fold",
+            "training and validation folds",
+            "pipeline",
+            "fit preprocessing on training fold",
+            "data leakage",
+            "nested cross-validation"
+        ],
+        "follow_up_questions": [
+            "How would you change the validation strategy if rows were repeated measurements from the same customers?",
+            "What is nested cross-validation, and when might its extra computational cost be justified?"
+        ],
+        "evaluation_criteria": [
+            "Explains how folds are used to estimate performance and compare models.",
+            "Recognizes the value of stratification for preserving class proportions.",
+            "Keeps preprocessing and feature selection inside each training fold.",
+            "Relates fold count and nested validation choices to data size, compute, and tuning needs."
+        ],
+        "question_id": "ML-006",
+        "category": "machine_learning"
+    },
+    {
+        "topic": "Feature engineering",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are preparing tabular customer data for a model. Describe a practical feature-engineering workflow for numeric, categorical, and timestamp columns, and explain how you would validate that the transformations help rather than introduce leakage or brittle behavior.",
+        "reference_answer": "I would first inspect distributions, missingness, cardinality, and the meaning and availability time of each field. Numeric variables may need imputation and, for some models, scaling or transformations; categorical variables can use one-hot encoding for manageable cardinality or carefully regularized alternatives for high cardinality. Timestamps can yield features such as hour, weekday, or elapsed time, provided they are available at prediction time. I would fit transformations on training data only, ideally in a pipeline, and apply the same learned mappings at inference. Compare a baseline with engineered variants using a suitable validation split, inspect errors and feature stability, and avoid creating features from future or target-derived information.",
+        "expected_keywords": [
+            "missing values",
+            "categorical encoding",
+            "scaling",
+            "timestamp features",
+            "training-only fit",
+            "pipeline",
+            "prediction-time availability"
+        ],
+        "follow_up_questions": [
+            "How would you handle a categorical feature with very high cardinality and categories unseen during inference?",
+            "What checks would you use to detect that a seemingly useful engineered feature is encoding future information?"
+        ],
+        "evaluation_criteria": [
+            "Chooses transformations appropriate to feature types and model needs.",
+            "Ensures transformations are learned on training data and applied consistently at inference.",
+            "Considers missing values, unseen categories, and high-cardinality features.",
+            "Validates feature usefulness while checking availability time and leakage risks."
+        ],
+        "question_id": "ML-007",
+        "category": "machine_learning"
+    },
+    {
+        "topic": "Classification evaluation metrics",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A fraud team is evaluating a classifier on transactions where only a small fraction are fraudulent. Missing fraud is costly, but sending legitimate transactions for manual review is also expensive. How would you choose metrics and an operating threshold, and how would you communicate model performance to the team?",
+        "reference_answer": "I would first clarify the relative costs and capacity constraints, since no single metric captures both missed fraud and review burden. I would report the confusion matrix and metrics such as recall, precision, and precision-recall AUC; ROC-AUC can be supplementary but may look strong under severe imbalance. I would select a threshold on validation data by estimating expected cost or optimizing a stated constraint, such as recall at the available review volume. I would then evaluate that fixed policy on a separate test set and report uncertainty where possible. I would also check performance across relevant time periods and customer segments, and monitor calibration and metric drift after deployment.",
+        "expected_keywords": [
+            "precision",
+            "recall",
+            "precision-recall AUC",
+            "confusion matrix",
+            "threshold selection",
+            "expected cost",
+            "validation and test sets",
+            "calibration"
+        ],
+        "follow_up_questions": [
+            "How would you choose a threshold if the review team can process only a fixed number of alerts per day?",
+            "Why can ROC-AUC be insufficient for judging a classifier on a highly imbalanced dataset?"
+        ],
+        "evaluation_criteria": [
+            "Connects metric choice to the costs of false negatives and false positives.",
+            "Uses precision-recall measures and a confusion matrix appropriately for rare positives.",
+            "Selects the operating threshold using validation data and evaluates the chosen policy on held-out data.",
+            "Addresses operational constraints, uncertainty, or monitoring beyond a single aggregate score."
+        ],
+        "question_id": "ML-008",
+        "category": "machine_learning"
+    },
+    {
+        "topic": "Imbalanced datasets",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A team has a dataset with very few positive examples and proposes oversampling the minority class before splitting the data. Explain how you would redesign the experiment, which imbalance-handling approaches you might test, and how you would determine whether they improve the deployed use case.",
+        "reference_answer": "I would split the original data first, using stratification when observations are independent, and keep validation and test data at their natural class prevalence. Any oversampling, undersampling, or synthetic sample generation must happen only within each training fold; otherwise information can leak into evaluation. I would establish a baseline, then compare class weighting, threshold adjustment, and resampling strategies using metrics tied to the application, such as precision, recall, PR-AUC, or expected cost. Synthetic sampling is not automatically beneficial, especially with noisy or overlapping classes. I would assess calibration and operational capacity, select a decision threshold on validation data, and report final performance on an untouched test set.",
+        "expected_keywords": [
+            "stratified split",
+            "natural prevalence",
+            "oversampling",
+            "undersampling",
+            "class weighting",
+            "training-fold-only resampling",
+            "precision-recall",
+            "threshold adjustment"
+        ],
+        "follow_up_questions": [
+            "Why should resampling be performed inside each training fold rather than before cross-validation?",
+            "How might class weighting affect predicted probabilities and the threshold needed for deployment?"
+        ],
+        "evaluation_criteria": [
+            "Identifies that evaluation data should retain realistic class prevalence.",
+            "Places resampling strictly within training partitions to prevent leakage.",
+            "Compares resampling with alternatives such as class weighting and threshold adjustment.",
+            "Chooses metrics and thresholds based on the application’s costs and operating constraints."
+        ],
+        "question_id": "ML-009",
+        "category": "machine_learning"
+    },
+    {
+        "topic": "Data leakage",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A model for predicting customer churn performs exceptionally well in offline evaluation but much worse after launch. Investigation shows that some features are updated during account closure and that preprocessing was performed before the train-test split. How would you diagnose the leakage, redesign the evaluation, and prevent similar problems in the production pipeline?",
+        "reference_answer": "I would map each feature to when it is generated and available relative to the prediction timestamp, then remove or reconstruct features that include post-outcome information. I would fit imputers, encoders, scalers, and feature-selection steps only on training data, using a pipeline within each validation fold. Because churn and feature behavior can change over time, I would prefer a time-based split that simulates predicting future customers, while respecting customer-level grouping if records repeat. I would compare results against a simple baseline and inspect suspiciously predictive features. In production, enforce point-in-time feature definitions, consistent training-serving transformations, and checks for feature timestamps and distribution changes.",
+        "expected_keywords": [
+            "target leakage",
+            "temporal leakage",
+            "prediction timestamp",
+            "point-in-time features",
+            "time-based split",
+            "training-only preprocessing",
+            "training-serving consistency"
+        ],
+        "follow_up_questions": [
+            "How would you design a validation split when customers have multiple records over time?",
+            "What automated checks could catch features that become available only after the prediction decision?"
+        ],
+        "evaluation_criteria": [
+            "Distinguishes post-outcome or future information from legitimate predictive features.",
+            "Correctly identifies preprocessing before splitting as a source of leakage.",
+            "Proposes a time-aware and, where appropriate, group-aware evaluation design.",
+            "Includes practical production safeguards for point-in-time correctness and transformation consistency."
+        ],
+        "question_id": "ML-010",
+        "category": "machine_learning"
+    }
+]

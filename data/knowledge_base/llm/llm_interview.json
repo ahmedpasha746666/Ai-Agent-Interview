@@ -1,0 +1,285 @@
+[
+    {
+        "topic": "Large language model fundamentals",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What is a large language model, and how does it generate a response to a user prompt?",
+        "reference_answer": "A large language model (LLM) is a neural network trained on a large collection of text to learn statistical patterns in language. Many LLMs generate text autoregressively: they estimate a probability distribution over the next token given the preceding tokens, select a token, and repeat. Training commonly involves predicting tokens from context; additional tuning can encourage helpful or instruction-following behavior. The model does not retrieve truth by default, so it can produce plausible but incorrect statements. Its output also depends on the prompt, training data, and decoding settings.",
+        "expected_keywords": [
+            "neural network",
+            "training data",
+            "next-token prediction",
+            "autoregressive generation",
+            "tokens",
+            "hallucination"
+        ],
+        "follow_up_questions": [
+            "How can instruction tuning change the responses an LLM gives?",
+            "Why might an LLM produce a confident answer that is factually incorrect?"
+        ],
+        "evaluation_criteria": [
+            "Explains that an LLM is a trained neural network for modeling language.",
+            "Describes next-token prediction and iterative text generation.",
+            "Recognizes that tuning can affect instruction-following behavior.",
+            "Identifies that fluent output is not a guarantee of factual accuracy."
+        ],
+        "question_id": "LLM-001",
+        "category": "llm"
+    },
+    {
+        "topic": "Tokenization",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What does tokenization do when text is provided to a language model, and why might one word not correspond to exactly one token?",
+        "reference_answer": "Tokenization converts text into a sequence of units called tokens that a model can process. Depending on the tokenizer, a token may represent a whole word, part of a word, punctuation, whitespace, or another text unit. Subword approaches help represent common words efficiently while still handling uncommon words by splitting them into smaller pieces. The model operates on token IDs rather than raw text. Tokenization therefore affects input length, context-window usage, and sometimes the cost or latency of processing text.",
+        "expected_keywords": [
+            "token",
+            "tokenizer",
+            "token ID",
+            "subword",
+            "vocabulary",
+            "context window"
+        ],
+        "follow_up_questions": [
+            "What can happen when an input is split into many more tokens than expected?",
+            "Why can different tokenizers represent the same sentence with different token counts?"
+        ],
+        "evaluation_criteria": [
+            "Explains that tokenization converts text into units the model can process.",
+            "Recognizes that tokens can be smaller or larger than words.",
+            "Describes why subword units help handle uncommon text.",
+            "Connects token count to context capacity or processing cost."
+        ],
+        "question_id": "LLM-002",
+        "category": "llm"
+    },
+    {
+        "topic": "Self-attention",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What problem does self-attention help solve in a language model, and, at a high level, how does it work?",
+        "reference_answer": "Self-attention lets each token representation incorporate information from other tokens in the same sequence. For each position, the model computes queries, keys, and values. Similarity between a query and keys determines attention weights, which are used to combine the corresponding values. This allows a token to emphasize context that is useful for interpreting it, such as a noun referenced by a later pronoun. In causal language models, a mask prevents a position from attending to future tokens, preserving the next-token prediction setup.",
+        "expected_keywords": [
+            "self-attention",
+            "query",
+            "key",
+            "value",
+            "attention weights",
+            "context",
+            "causal mask"
+        ],
+        "follow_up_questions": [
+            "What role does the causal mask play during autoregressive generation?",
+            "How does multi-head attention extend the basic self-attention mechanism?"
+        ],
+        "evaluation_criteria": [
+            "Explains that tokens can incorporate information from other sequence positions.",
+            "Describes queries, keys, values, or their functional roles accurately.",
+            "Connects attention weights to combining information from tokens.",
+            "Recognizes the purpose of causal masking in decoder-only language models."
+        ],
+        "question_id": "LLM-003",
+        "category": "llm"
+    },
+    {
+        "topic": "Transformer architecture",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are implementing the forward pass of a decoder-only Transformer for next-token generation. Walk through the major stages from input token IDs to next-token scores, including how the model prevents access to future tokens.",
+        "reference_answer": "Map input token IDs to embeddings and combine them with positional information so the model can represent token identity and order. Pass these representations through repeated decoder blocks. Each block typically applies masked multi-head self-attention, a feed-forward network, and residual connections with normalization; exact ordering varies by design. The causal attention mask excludes future positions. A final normalization and vocabulary projection produce logits for each position, including the last one. A softmax may convert those logits into probabilities, after which a decoding strategy selects the next token.",
+        "expected_keywords": [
+            "token embeddings",
+            "positional information",
+            "decoder block",
+            "masked self-attention",
+            "feed-forward network",
+            "residual connection",
+            "logits"
+        ],
+        "follow_up_questions": [
+            "Why are positional representations needed in a Transformer?",
+            "What changes in computation when generating tokens one at a time rather than processing a full prompt?"
+        ],
+        "evaluation_criteria": [
+            "Describes the progression from token IDs to embeddings and model representations.",
+            "Includes masked self-attention and explains how it enforces causal access.",
+            "Identifies repeated Transformer blocks and their main components.",
+            "Explains that a vocabulary projection produces next-token logits.",
+            "Acknowledges that architectural details can vary between implementations."
+        ],
+        "question_id": "LLM-004",
+        "category": "llm"
+    },
+    {
+        "topic": "Prompt engineering",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You need an LLM to extract a company name, date, and invoice total from user-provided text and return structured data. How would you design the prompt and the surrounding application logic to make the result reliable?",
+        "reference_answer": "State the extraction task clearly, define each field and its expected format, and provide an explicit rule for missing or ambiguous values rather than encouraging guesses. Include a representative example if it clarifies the desired output, and request a constrained structure such as JSON when supported. Treat the model response as untrusted input: parse it, validate required fields and types, and handle malformed or incomplete results. For higher reliability, test on representative edge cases and use retries or human review where appropriate. Prompting helps, but validation and fallback logic remain necessary.",
+        "expected_keywords": [
+            "clear instructions",
+            "structured output",
+            "JSON",
+            "missing values",
+            "validation",
+            "edge cases",
+            "fallback"
+        ],
+        "follow_up_questions": [
+            "How would you handle a document that contains multiple dates or invoice totals?",
+            "What would you measure when evaluating this extraction workflow on a test set?"
+        ],
+        "evaluation_criteria": [
+            "Defines fields, formats, and behavior for missing or ambiguous information.",
+            "Uses examples or structured output instructions appropriately.",
+            "Recommends parsing and validating model output outside the prompt.",
+            "Accounts for edge cases and failure handling.",
+            "Recognizes that prompting alone cannot guarantee correctness."
+        ],
+        "question_id": "LLM-005",
+        "category": "llm"
+    },
+    {
+        "topic": "Temperature and sampling",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are integrating an LLM into a product that generates both factual support responses and varied marketing copy. How would you choose and validate temperature and other sampling settings for these use cases?",
+        "reference_answer": "Temperature rescales the model’s next-token logits before sampling: lower values make high-probability choices more dominant, while higher values generally increase diversity and the chance of less likely continuations. I would start with conservative settings for factual support and test them against representative prompts, measuring correctness, consistency, and refusal behavior. For marketing copy, I would compare a range of settings using human review for usefulness and diversity. If using top-p or another sampling constraint, I would tune it alongside temperature rather than assuming the settings have independent effects. I would also keep prompt, model, and decoding settings controlled during comparisons.",
+        "expected_keywords": [
+            "temperature",
+            "logits",
+            "sampling",
+            "top-p",
+            "diversity",
+            "evaluation"
+        ],
+        "follow_up_questions": [
+            "What kinds of output changes might you expect when temperature is set very low, and what limitations remain?",
+            "How would you design an evaluation set to compare sampling settings for factual support responses?"
+        ],
+        "evaluation_criteria": [
+            "Explains temperature as affecting the probability distribution used for token sampling.",
+            "Distinguishes diversity from factual reliability rather than treating temperature as a correctness control.",
+            "Proposes testing settings against representative tasks and appropriate evaluation measures.",
+            "Recognizes that other decoding constraints can interact with temperature."
+        ],
+        "question_id": "LLM-006",
+        "category": "llm"
+    },
+    {
+        "topic": "Context windows",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are building a document-question-answering feature and some user requests exceed the model’s context limit. How would you manage the context budget while preserving the information needed to answer accurately?",
+        "reference_answer": "First, estimate the token budget for the complete request, including system instructions, conversation history, retrieved passages, tool results, and the reserved output. I would avoid relying on character counts because tokenization varies. For long documents, I would retrieve or select relevant sections, using chunking that preserves useful boundaries and metadata; if needed, I would summarize earlier context while retaining source references. I would define a truncation policy that prioritizes current instructions and relevant evidence, and test it on questions whose answers occur in different document sections. Retrieval can reduce input size, but it can also omit evidence, so answer quality and citation coverage should be evaluated.",
+        "expected_keywords": [
+            "context window",
+            "token budget",
+            "tokenization",
+            "retrieval",
+            "chunking",
+            "truncation",
+            "summarization"
+        ],
+        "follow_up_questions": [
+            "How would you decide chunk size and overlap for documents with sections that vary in length?",
+            "What checks would help detect when retrieval omitted evidence needed to answer a question?"
+        ],
+        "evaluation_criteria": [
+            "Accounts for all prompt components and output allowance when budgeting tokens.",
+            "Describes a practical strategy such as retrieval, chunking, or selective summarization.",
+            "Addresses the risk of losing relevant evidence through truncation or retrieval.",
+            "Includes a plan to evaluate answer quality on long-document cases."
+        ],
+        "question_id": "LLM-007",
+        "category": "llm"
+    },
+    {
+        "topic": "Fine-tuning and LoRA",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A team wants an LLM to produce consistently formatted, domain-specific incident reports. Prompting has improved the format, but examples still vary, and the team has a modest training dataset and limited GPU capacity. How would you decide whether to use fine-tuning with LoRA, and how would you implement and evaluate that approach?",
+        "reference_answer": "I would first establish whether the remaining gap is a repeatable behavior or knowledge problem; retrieval may be more appropriate for changing facts, while clearer prompts or output validation may solve formatting issues. If examples demonstrate a stable task behavior, LoRA can adapt selected model weights through trainable low-rank updates, reducing training and storage costs compared with updating all parameters. I would curate representative, high-quality examples, split evaluation data by source or time to limit leakage, and tune rank and target modules within the available compute budget. I would compare the adapter against the prompted baseline on format validity, factual accuracy, and robustness, and retain a rollback path if the adapter regresses other tasks.",
+        "expected_keywords": [
+            "fine-tuning",
+            "LoRA",
+            "low-rank updates",
+            "training data",
+            "data leakage",
+            "evaluation",
+            "baseline",
+            "rollback"
+        ],
+        "follow_up_questions": [
+            "What evidence would lead you to choose retrieval or output validation instead of fine-tuning?",
+            "How would you investigate a LoRA adapter that improves formatting but reduces factual accuracy?"
+        ],
+        "evaluation_criteria": [
+            "Distinguishes behavioral adaptation from providing up-to-date or external knowledge.",
+            "Explains LoRA’s resource trade-off at a high level without claiming it removes all training costs.",
+            "Addresses dataset quality, representative coverage, and leakage-resistant evaluation.",
+            "Proposes comparison with a baseline and checks for regressions beyond formatting.",
+            "Includes operational considerations such as compute limits, adapter management, or rollback."
+        ],
+        "question_id": "LLM-008",
+        "category": "llm"
+    },
+    {
+        "topic": "LLM hallucinations",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A customer-support assistant occasionally gives confident answers about policies that are not present in the company’s documentation. Design a mitigation and monitoring approach that reduces harmful unsupported answers without making the assistant unhelpfully refuse every difficult question.",
+        "reference_answer": "I would trace failures to determine whether the cause is missing or poorly retrieved documentation, ambiguous policy, or unsupported model inference. I would ground answers in retrieved, access-controlled sources and instruct the assistant to distinguish supported claims from uncertainty; when evidence is insufficient, it should ask a clarifying question or abstain with a useful next step. Retrieval quality and source freshness need their own checks, since grounding alone does not guarantee correctness. I would evaluate with cases containing supported, conflicting, and absent policies, measuring factual support, citation accuracy, and appropriate abstention. In production, I would review sampled failures, track changes after documentation or model updates, and provide escalation for consequential cases.",
+        "expected_keywords": [
+            "hallucination",
+            "grounding",
+            "retrieval",
+            "source quality",
+            "abstention",
+            "citation accuracy",
+            "monitoring"
+        ],
+        "follow_up_questions": [
+            "How would you distinguish a retrieval failure from a generation failure when investigating an unsupported answer?",
+            "What would you measure to ensure an abstention policy reduces harmful answers without causing excessive refusals?"
+        ],
+        "evaluation_criteria": [
+            "Identifies multiple possible causes, including missing evidence and retrieval quality.",
+            "Proposes grounding answers and handling insufficient or conflicting evidence appropriately.",
+            "Balances risk reduction with useful clarification, escalation, or abstention behavior.",
+            "Defines evaluations that include both answerable and unanswerable cases.",
+            "Includes production monitoring and a process for investigating failures."
+        ],
+        "question_id": "LLM-009",
+        "category": "llm"
+    },
+    {
+        "topic": "Structured outputs and evaluation",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A service uses an LLM to extract fields from incoming requests and pass them to downstream systems. Occasional malformed outputs and valid-looking but incorrect field values cause failures. How would you design structured generation and an evaluation strategy to make this pipeline reliable?",
+        "reference_answer": "I would define a schema with required fields, types, allowed values, and clear rules for missing or unknown information. Where supported, constrained generation can reduce syntax and schema violations, but it does not ensure that extracted values are correct. I would parse and validate every response at the application boundary, reject or route invalid results for repair or human review, and avoid silently coercing ambiguous values. Evaluation should separately measure structural validity and field-level correctness on representative, labeled cases, including missing, ambiguous, and adversarial inputs. I would also monitor failures by field and input type, version prompts and schemas, and test changes against a fixed regression set before deployment.",
+        "expected_keywords": [
+            "structured output",
+            "schema",
+            "constrained generation",
+            "validation",
+            "field-level correctness",
+            "regression testing",
+            "human review"
+        ],
+        "follow_up_questions": [
+            "How would you represent a field that is genuinely unknown or not present in the input?",
+            "How would you separate and diagnose schema-valid but semantically incorrect extractions?"
+        ],
+        "evaluation_criteria": [
+            "Defines a concrete schema and accounts for absent, ambiguous, or invalid values.",
+            "Distinguishes syntactic or schema validity from semantic correctness.",
+            "Includes application-side validation and a safe handling path for invalid outputs.",
+            "Proposes representative labeled evaluation with field-level measures and edge cases.",
+            "Addresses regression testing and ongoing monitoring as prompts or schemas change."
+        ],
+        "question_id": "LLM-010",
+        "category": "llm"
+    }
+]

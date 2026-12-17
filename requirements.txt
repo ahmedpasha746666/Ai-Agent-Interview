@@ -1,0 +1,43 @@
+# LLM and configuration
+openai
+python-dotenv
+pydantic
+pydantic-settings
+
+# Agentic AI
+langchain
+langchain-core
+langchain-openai
+langgraph
+langgraph-checkpoint-sqlite
+
+# RAG
+langchain-community
+langchain-text-splitters
+langchain-huggingface
+langchain-qdrant
+sentence-transformers
+qdrant-client
+
+# Document processing
+pypdf
+python-docx
+
+# Voice AI
+faster-whisper
+pyttsx3
+sounddevice
+soundfile
+numpy
+scipy
+
+# Database
+sqlalchemy
+
+# Reports
+reportlab
+
+# Backend API
+fastapi
+uvicorn[standard]
+python-multipart

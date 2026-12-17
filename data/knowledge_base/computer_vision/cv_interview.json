@@ -1,0 +1,282 @@
+[
+    {
+        "topic": "Image preprocessing",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What is image preprocessing, and why might a computer vision model need images resized, normalized, or otherwise transformed before training?",
+        "reference_answer": "Image preprocessing transforms raw images into a consistent form that a model can use effectively. Resizing can provide a fixed input shape, while normalization scales pixel values to a range or distribution suitable for training. Other transformations, such as cropping or color conversion, may address model requirements or dataset variation. Preprocessing choices should be applied consistently during training and inference. Resizing or cropping can discard spatial information, and unsuitable normalization can harm performance, so choices should reflect the task and be validated.",
+        "expected_keywords": [
+            "resizing",
+            "normalization",
+            "pixel values",
+            "input shape",
+            "training and inference consistency",
+            "spatial information"
+        ],
+        "follow_up_questions": [
+            "How might you preserve image aspect ratio when resizing images to a fixed model input size?",
+            "Why should you apply the same normalization convention at inference time as during training?"
+        ],
+        "evaluation_criteria": [
+            "Explains preprocessing as preparing images for model input.",
+            "Describes at least one purpose of resizing or normalization.",
+            "Recognizes that preprocessing must be consistent between training and inference.",
+            "Notes that transformations can affect or discard useful image information."
+        ],
+        "question_id": "CV-001",
+        "category": "computer_vision"
+    },
+    {
+        "topic": "Image classification",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What does an image classification model predict, and how is that different from object detection?",
+        "reference_answer": "An image classification model assigns one or more labels to an image, such as identifying that an image contains a dog. Depending on the task, it may choose one class or return scores for multiple classes. It does not inherently specify where an object appears. Object detection, in contrast, predicts object locations, usually as bounding boxes, along with class labels and confidence scores. Classification is suitable when the image-level label is enough; detection is needed when object positions or multiple instances matter.",
+        "expected_keywords": [
+            "image-level label",
+            "class",
+            "class score",
+            "object detection",
+            "bounding box",
+            "multiple instances"
+        ],
+        "follow_up_questions": [
+            "When might multi-label classification be more appropriate than predicting exactly one class?",
+            "What additional information would a detection dataset need compared with an image classification dataset?"
+        ],
+        "evaluation_criteria": [
+            "States that classification predicts image-level class labels.",
+            "Distinguishes classification from localization.",
+            "Recognizes that detection can identify locations and multiple instances.",
+            "Connects the choice of task to the information the application requires."
+        ],
+        "question_id": "CV-002",
+        "category": "computer_vision"
+    },
+    {
+        "topic": "Object detection",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What information does an object detection model typically return for an image, and what is the purpose of each part?",
+        "reference_answer": "A typical object detector returns a set of detections. Each detection includes a predicted class, a confidence score, and a bounding box describing the object's location. The class names the object category; the score indicates the model's confidence in that prediction; and the box localizes it, often using coordinates for its corners or position and size. An image may produce no detections, one detection, or many. Confidence thresholds and post-processing can affect which detections are ultimately reported.",
+        "expected_keywords": [
+            "class label",
+            "confidence score",
+            "bounding box",
+            "localization",
+            "multiple detections",
+            "confidence threshold"
+        ],
+        "follow_up_questions": [
+            "What could happen if the confidence threshold for reporting detections is set too high?",
+            "How might a detector represent two objects of the same class in one image?"
+        ],
+        "evaluation_criteria": [
+            "Identifies class, confidence, and location as typical detection outputs.",
+            "Explains the role of each output component.",
+            "Understands that an image can contain multiple detections or none.",
+            "Recognizes that thresholds or post-processing can change reported results."
+        ],
+        "question_id": "CV-003",
+        "category": "computer_vision"
+    },
+    {
+        "topic": "YOLO architecture",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are preparing a YOLO-style detector for a dataset of images containing several object classes. Describe the main steps from labeling the data through producing detections at inference, and explain one practical trade-off you would consider.",
+        "reference_answer": "First, define the classes and annotate each object's class and bounding box, then split the data into training, validation, and test sets while checking label quality. Prepare images and labels in the format expected by the chosen implementation. A YOLO-style model processes an image to predict candidate boxes, class scores, and confidence scores, and post-processing such as non-maximum suppression can remove overlapping duplicate predictions. At inference, map the retained boxes back to the original image if needed. Input resolution is a trade-off: higher resolution can help with small objects but uses more compute.",
+        "expected_keywords": [
+            "bounding-box annotations",
+            "class labels",
+            "training and validation data",
+            "candidate boxes",
+            "class scores",
+            "non-maximum suppression",
+            "input resolution"
+        ],
+        "follow_up_questions": [
+            "How would you investigate a detector that performs poorly on small objects?",
+            "Why is it important to check both annotation quality and performance on held-out data?"
+        ],
+        "evaluation_criteria": [
+            "Describes a sensible data annotation and split workflow.",
+            "Explains that the model predicts locations and class-related scores.",
+            "Describes the role of post-processing in reducing duplicate detections.",
+            "Identifies a valid practical trade-off, such as resolution versus compute.",
+            "Mentions checking label quality or validating performance on held-out data."
+        ],
+        "question_id": "CV-004",
+        "category": "computer_vision"
+    },
+    {
+        "topic": "Intersection over Union",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "Given a predicted bounding box and a ground-truth box, how would you calculate Intersection over Union, and how could you use it to evaluate detections?",
+        "reference_answer": "Intersection over Union (IoU) is the area of overlap between the predicted box and ground-truth box divided by the area covered by either box: intersection area divided by union area. For axis-aligned boxes, calculate the intersection dimensions from the overlapping coordinate ranges, set negative dimensions to zero, and compute each box's area. Then divide intersection area by predicted area plus ground-truth area minus intersection area. IoU ranges from zero to one. Evaluation can treat a detection as a match when its IoU meets a chosen threshold, but results depend on that threshold and matching rules.",
+        "expected_keywords": [
+            "intersection area",
+            "union area",
+            "predicted box",
+            "ground-truth box",
+            "IoU threshold",
+            "matching rules"
+        ],
+        "follow_up_questions": [
+            "What IoU would you expect if the boxes do not overlap, and why?",
+            "How can the selected IoU threshold affect whether a detection counts as a match?"
+        ],
+        "evaluation_criteria": [
+            "Gives the correct intersection-over-union formula.",
+            "Explains how to determine overlap for bounding boxes.",
+            "Recognizes the zero-to-one range and interprets low versus high overlap.",
+            "Explains how an IoU threshold can be used in detection evaluation.",
+            "Acknowledges that evaluation also depends on matching rules or threshold choice."
+        ],
+        "question_id": "CV-005",
+        "category": "computer_vision"
+    },
+    {
+        "topic": "Non-maximum suppression",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You have a set of object-detection boxes with confidence scores and class labels. Describe or sketch an implementation of non-maximum suppression that removes duplicate detections while preserving distinct nearby objects. How would you handle class labels and boxes with zero area?",
+        "reference_answer": "First discard boxes below a confidence threshold, then sort the remaining boxes by score. Repeatedly select the highest-scoring box, keep it, and suppress lower-scoring boxes whose intersection-over-union (IoU) with it exceeds a chosen threshold. In class-aware NMS, compare boxes only within the same class; class-agnostic NMS compares all boxes and can remove overlapping detections of different classes. Compute intersection and union carefully, guarding against zero-area boxes or zero union. The IoU threshold trades duplicate removal against retaining nearby objects; it should be validated on representative data.",
+        "expected_keywords": [
+            "intersection-over-union (IoU)",
+            "confidence threshold",
+            "score sorting",
+            "class-aware NMS",
+            "class-agnostic NMS",
+            "zero-area boxes"
+        ],
+        "follow_up_questions": [
+            "How would you adapt the implementation to limit the number of detections per class or per image?",
+            "When might soft-NMS be preferable to hard suppression, and what trade-off does it introduce?"
+        ],
+        "evaluation_criteria": [
+            "Describes selecting boxes in descending confidence order and suppressing overlapping lower-scored boxes.",
+            "Explains how IoU is computed or used to make the suppression decision.",
+            "Distinguishes class-aware from class-agnostic behavior and recognizes their consequences.",
+            "Addresses edge cases such as degenerate boxes and explains the threshold trade-off."
+        ],
+        "question_id": "CV-006",
+        "category": "computer_vision"
+    },
+    {
+        "topic": "Precision, recall and mAP",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are implementing an evaluation script for an object detector. Explain how you would match predictions to ground-truth boxes and calculate precision, recall, and mean average precision (mAP). What would you investigate if precision looks high but recall is unexpectedly low?",
+        "reference_answer": "For each class, rank predictions by confidence and match each prediction to an unmatched ground-truth box of the same class when their IoU meets the evaluation threshold. Count unmatched predictions as false positives and unmatched ground truths as false negatives. Precision is TP/(TP+FP), while recall is TP/(TP+FN). Varying the confidence threshold produces a precision-recall curve; average precision (AP) summarizes its area using the evaluator’s specified integration or interpolation convention. Mean AP averages AP across classes and, in some protocols, across multiple IoU thresholds. Low recall may indicate missed objects, overly strict thresholds, or matching/preprocessing errors.",
+        "expected_keywords": [
+            "true positives",
+            "false positives",
+            "false negatives",
+            "IoU matching",
+            "precision-recall curve",
+            "average precision (AP)",
+            "mean average precision (mAP)"
+        ],
+        "follow_up_questions": [
+            "Why must a ground-truth object generally be matched to at most one prediction during evaluation?",
+            "How can mAP at a single IoU threshold differ in interpretation from mAP averaged across IoU thresholds?"
+        ],
+        "evaluation_criteria": [
+            "Defines precision and recall using the appropriate counts.",
+            "Explains class-specific prediction-to-ground-truth matching and the role of IoU.",
+            "Describes AP as a summary of the precision-recall curve and mAP as an average under a stated protocol.",
+            "Identifies plausible causes of high precision but low recall without treating a metric value as self-explanatory."
+        ],
+        "question_id": "CV-007",
+        "category": "computer_vision"
+    },
+    {
+        "topic": "Image segmentation",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A production team needs pixel-level segmentation of small defects in manufacturing images. Defects are rare, their boundaries matter, and images come from several camera types. How would you design the training, evaluation, and deployment approach, and how would you investigate poor performance on one camera?",
+        "reference_answer": "I would first define the target classes, boundary tolerance, and cost of false positives versus missed defects, then audit annotations and split data by production line, time, or camera to avoid leakage. Address rarity with appropriate sampling and loss weighting, while checking that common background pixels do not dominate the objective. Evaluate per-class IoU or Dice, precision and recall, and boundary-sensitive measures where relevant; report results per camera as well as overall. Inspect errors and annotation consistency before changing the model. For the weak camera, compare image distributions, calibration, preprocessing, and label quality, then validate any adaptation on held-out data from that domain.",
+        "expected_keywords": [
+            "pixel-level labels",
+            "class imbalance",
+            "IoU",
+            "Dice coefficient",
+            "boundary metrics",
+            "data leakage",
+            "domain shift",
+            "per-camera evaluation"
+        ],
+        "follow_up_questions": [
+            "How would you choose between changing the loss, oversampling rare defects, and collecting more examples?",
+            "What evidence would help distinguish camera domain shift from inconsistent annotations?"
+        ],
+        "evaluation_criteria": [
+            "Connects data splits and annotation review to reliable assessment across cameras.",
+            "Addresses rare-class imbalance and explains why overall pixel accuracy may be misleading.",
+            "Selects metrics that reflect overlap, error trade-offs, and boundary quality.",
+            "Proposes a systematic investigation of camera-specific errors and validates changes on held-out data."
+        ],
+        "question_id": "CV-008",
+        "category": "computer_vision"
+    },
+    {
+        "topic": "Data augmentation",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A detector trained on daytime road images performs poorly at night. You have limited labeled night data and are considering stronger augmentation. How would you choose augmentations, preserve annotation correctness, and determine whether they improve generalization rather than merely training performance?",
+        "reference_answer": "I would inspect the day-to-night differences and use label-preserving transformations that approximate plausible nighttime variation, such as brightness, contrast, color, or sensor-noise changes, with ranges grounded in observed data. Geometric transformations are useful only when applied consistently to images and boxes or masks, and should not create implausible scenes or invalidate labels. I would compare a baseline, targeted augmentation, and—if feasible—training with the limited night examples, keeping a representative night validation set untouched. Review per-condition detection metrics and qualitative errors, check for over-augmentation, and tune using validation results rather than training loss alone.",
+        "expected_keywords": [
+            "label-preserving augmentation",
+            "photometric transformations",
+            "geometric transformations",
+            "annotation consistency",
+            "domain shift",
+            "held-out validation set",
+            "over-augmentation"
+        ],
+        "follow_up_questions": [
+            "How would you augment bounding boxes or segmentation masks when applying a geometric transformation?",
+            "What would you do if synthetic nighttime changes improve validation recall but sharply reduce daytime precision?"
+        ],
+        "evaluation_criteria": [
+            "Chooses augmentations based on observed domain differences and label semantics.",
+            "Explains the need to transform annotations consistently with geometric image changes.",
+            "Uses a representative, untouched validation set and condition-specific metrics to assess generalization.",
+            "Recognizes trade-offs between performance across domains and the risks of unrealistic or excessive augmentation."
+        ],
+        "question_id": "CV-009",
+        "category": "computer_vision"
+    },
+    {
+        "topic": "Computer vision model deployment",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A vision model meets accuracy targets in offline evaluation but misses the latency budget on an edge device. Its predictions also differ slightly from the training pipeline. Describe how you would diagnose and deploy a reliable solution, including how you would manage accuracy, latency, and post-release risk.",
+        "reference_answer": "I would profile the full inference path on the target device, including decoding, resizing, normalization, model execution, and output processing, to locate the bottleneck. I would verify that deployed preprocessing, color order, input dimensions, and output interpretation match evaluation. Then test appropriate options such as a smaller model, reduced input resolution, operator optimization, or quantization, measuring task metrics and end-to-end latency after each change on representative hardware. Package the model with its preprocessing assumptions, run integration and regression tests, and stage release with monitoring for latency, failures, and prediction drift. Keep a rollback path if quality or reliability degrades.",
+        "expected_keywords": [
+            "edge deployment",
+            "end-to-end latency",
+            "profiling",
+            "preprocessing parity",
+            "quantization",
+            "input resolution",
+            "regression testing",
+            "monitoring",
+            "rollback"
+        ],
+        "follow_up_questions": [
+            "How would you test whether quantization causes unacceptable degradation for rare classes?",
+            "Which signals would you monitor after release when ground-truth labels are delayed or unavailable?"
+        ],
+        "evaluation_criteria": [
+            "Profiles the end-to-end pipeline on target hardware rather than assuming model execution is the only bottleneck.",
+            "Identifies preprocessing and output-parity checks needed to explain offline-to-deployed differences.",
+            "Compares deployment optimizations using both latency and representative task-quality measurements.",
+            "Includes staged validation, monitoring, and a recovery or rollback strategy."
+        ],
+        "question_id": "CV-010",
+        "category": "computer_vision"
+    }
+]

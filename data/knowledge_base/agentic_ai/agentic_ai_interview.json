@@ -1,0 +1,286 @@
+[
+    {
+        "topic": "AI agents and agentic AI",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What is an AI agent, and how does agentic AI differ from a system that simply responds to a single prompt?",
+        "reference_answer": "An AI agent is a system that uses inputs and goals to choose actions, often in multiple steps. It may use a language model to interpret a request, decide what to do next, and interact with tools or other systems. A single-turn prompt-response system generally produces an answer directly without an ongoing action loop. Agentic behavior can help with tasks that require gathering information or carrying out several steps, but it also introduces risks such as incorrect actions, excessive tool use, and difficulty predicting behavior. Agents therefore need appropriate limits and human oversight.",
+        "expected_keywords": [
+            "goal",
+            "action",
+            "observation",
+            "multi-step",
+            "tool use",
+            "oversight"
+        ],
+        "follow_up_questions": [
+            "Can you give an example of a task where an agent is more useful than a single-turn assistant?",
+            "What is one risk that arises when a system can take actions, rather than only generate text?"
+        ],
+        "evaluation_criteria": [
+            "Explains that agents select actions in pursuit of a goal.",
+            "Distinguishes multi-step agent behavior from a simple prompt-response interaction.",
+            "Recognizes that agents may interact with external tools or systems.",
+            "Identifies at least one risk or safeguard associated with agent actions."
+        ],
+        "question_id": "AGENT-001",
+        "category": "agentic_ai"
+    },
+    {
+        "topic": "Tool calling",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What is tool calling in an AI application, and what happens between a model requesting a tool and the user receiving a final answer?",
+        "reference_answer": "Tool calling lets a model request that an application perform a defined operation, such as searching a database or running a calculation. Typically, the model produces a structured request naming the tool and providing arguments. The application validates that request, executes the tool if permitted, and returns the result to the model or incorporates it into a response. The model does not necessarily execute the operation itself. Separating the model's request from application execution makes it possible to validate inputs, enforce permissions, handle failures, and restrict access to sensitive operations.",
+        "expected_keywords": [
+            "structured request",
+            "arguments",
+            "application executes tool",
+            "validation",
+            "permissions",
+            "tool result"
+        ],
+        "follow_up_questions": [
+            "Why should an application validate tool arguments before executing a request?",
+            "What should the application do if a tool returns an error or times out?"
+        ],
+        "evaluation_criteria": [
+            "Describes tool calling as a request for an external operation, not as the model directly executing arbitrary code.",
+            "Explains the application’s role in executing the tool and returning its result.",
+            "Recognizes the need to validate arguments and enforce permissions.",
+            "Mentions handling tool failures or other unsuccessful outcomes."
+        ],
+        "question_id": "AGENT-002",
+        "category": "agentic_ai"
+    },
+    {
+        "topic": "Agent planning and reasoning",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What does planning mean in an AI agent, and how can an agent use feedback to adjust its plan?",
+        "reference_answer": "Planning is the process of selecting steps intended to achieve a goal. An agent may break a task into smaller actions, choose the next action based on available information, and observe the result before continuing. If the result differs from what it expected, it can revise its next step or ask for clarification. Planning does not guarantee that the agent's reasoning is correct, so systems should check important assumptions and outcomes. Simpler tasks may need only a short sequence, while complex tasks may benefit from repeated observation and replanning, with limits on time and actions.",
+        "expected_keywords": [
+            "goal",
+            "decomposition",
+            "steps",
+            "observation",
+            "feedback",
+            "replanning"
+        ],
+        "follow_up_questions": [
+            "What might cause an agent to revise its plan partway through a task?",
+            "Why might a system place limits on the number of planning or action steps?"
+        ],
+        "evaluation_criteria": [
+            "Defines planning in terms of selecting steps toward a goal.",
+            "Describes breaking a task into smaller actions or steps.",
+            "Explains how observations or results can inform replanning.",
+            "Recognizes that planning can be incorrect and may require checks or limits."
+        ],
+        "question_id": "AGENT-003",
+        "category": "agentic_ai"
+    },
+    {
+        "topic": "ReAct architecture",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You need to build a ReAct-style agent that answers questions using a search tool. Describe the control loop you would implement, including how you handle tool requests, results, and stopping.",
+        "reference_answer": "A ReAct-style implementation alternates between model-generated reasoning or action decisions and observations from the environment. I would provide the model with the user request, available tool descriptions, and relevant interaction history. If it requests search, the application would validate the tool name and arguments, execute the search, and append the result as an observation before asking the model for its next step. The loop should stop when the model returns a final answer or a defined limit is reached. I would also handle tool errors, restrict available actions, and avoid exposing private internal reasoning unnecessarily; concise action traces can support debugging.",
+        "expected_keywords": [
+            "reasoning and acting",
+            "observation",
+            "control loop",
+            "tool validation",
+            "termination condition",
+            "step limit",
+            "error handling"
+        ],
+        "follow_up_questions": [
+            "How would you prevent the agent from repeatedly issuing the same unsuccessful search?",
+            "What information would you log to debug the agent while minimizing sensitive data exposure?"
+        ],
+        "evaluation_criteria": [
+            "Describes an iterative action-and-observation loop.",
+            "Explains how tool requests are validated and executed by the application.",
+            "Defines a stopping condition, such as a final answer or step limit.",
+            "Accounts for tool errors and repeated or unproductive actions.",
+            "Balances observability with privacy and appropriate handling of internal reasoning."
+        ],
+        "question_id": "AGENT-004",
+        "category": "agentic_ai"
+    },
+    {
+        "topic": "Multi-agent systems",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "A team wants to use multiple AI agents to research a topic and produce a report. How would you divide the work and coordinate the agents, and what problems would you plan for?",
+        "reference_answer": "I would first decide whether parallel agents provide enough benefit to justify their coordination cost. If they do, I might assign bounded research areas to separate agents and have each return findings with supporting sources and uncertainty. A coordinator can check coverage, reconcile contradictions, and synthesize a report rather than treating every output as authoritative. I would define shared output formats, deadlines, and limits on tool access or repeated work. Potential problems include duplicated effort, inconsistent assumptions, conflicting claims, increased latency and cost, and propagation of unsupported information. Evaluation should check source quality, factual consistency, and whether the final response addresses the original request.",
+        "expected_keywords": [
+            "task decomposition",
+            "parallelism",
+            "coordinator",
+            "shared format",
+            "conflict resolution",
+            "latency",
+            "cost",
+            "validation"
+        ],
+        "follow_up_questions": [
+            "How would you resolve a disagreement between two agents that cite different sources?",
+            "When would a single agent be preferable to a multi-agent design?"
+        ],
+        "evaluation_criteria": [
+            "Proposes bounded, nonredundant responsibilities for agents.",
+            "Describes a coordination and synthesis process.",
+            "Recognizes risks such as conflicting outputs, duplicated work, latency, or cost.",
+            "Includes a way to validate claims and assess the final report.",
+            "Considers whether a multi-agent design is justified for the task."
+        ],
+        "question_id": "AGENT-005",
+        "category": "agentic_ai"
+    },
+    {
+        "topic": "Supervisor agents",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are building a support assistant with separate agents for billing, troubleshooting, and account access. How would you implement a supervisor that routes requests to the appropriate agent and combines results when needed?",
+        "reference_answer": "I would define a supervisor that receives the user request and the current conversation state, then selects a specialist using explicit routing rules, model-based classification, or a combination. Each specialist should have a narrow scope and a clear input/output contract. The supervisor should validate the selected agent and its result, handle cases where no agent is appropriate, and decide whether another specialist or a user clarification is needed. I would track the routing decisions and outcomes for debugging. Rule-based routing is predictable and inexpensive, while model-based routing handles ambiguous requests more flexibly but needs evaluation and safeguards.",
+        "expected_keywords": [
+            "routing",
+            "specialist agents",
+            "orchestration",
+            "input/output contract",
+            "conversation state",
+            "fallback",
+            "validation"
+        ],
+        "follow_up_questions": [
+            "How would you handle a request that needs both billing and troubleshooting expertise?",
+            "What would you log or measure to find incorrect routing decisions?"
+        ],
+        "evaluation_criteria": [
+            "Explains how the supervisor selects and invokes a specialist.",
+            "Addresses ambiguous requests, fallback behavior, or clarification.",
+            "Describes how to combine or validate specialist results.",
+            "Recognizes trade-offs between deterministic rules and model-based routing."
+        ],
+        "question_id": "AGENT-006",
+        "category": "agentic_ai"
+    },
+    {
+        "topic": "Agent memory",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "An agent should remember a user's preferences across sessions but should not carry irrelevant or sensitive details into every future interaction. How would you design and implement its memory?",
+        "reference_answer": "I would separate short-term conversation context from durable memory. Short-term context can hold recent messages needed for the current task; durable memory should contain only useful, consented facts or preferences. I would extract candidate memories, validate them, attach provenance and timestamps, and apply retention and deletion policies. At retrieval time, I would select only relevant items, enforce access controls, and avoid treating retrieved text as trusted instructions. Summarization or embeddings can help manage scale, but summaries can omit nuance and similarity retrieval can surface irrelevant content, so retrieval should be evaluated and memory should be editable.",
+        "expected_keywords": [
+            "short-term context",
+            "long-term memory",
+            "retrieval",
+            "relevance",
+            "consent",
+            "retention",
+            "provenance",
+            "access control"
+        ],
+        "follow_up_questions": [
+            "How would you let a user inspect, correct, or delete stored memories?",
+            "How would you prevent retrieved memory from being mistaken for a system instruction?"
+        ],
+        "evaluation_criteria": [
+            "Distinguishes conversation context from durable memory.",
+            "Explains how memories are selected, stored, and retrieved.",
+            "Addresses privacy, consent, retention, or deletion.",
+            "Recognizes retrieval errors and the need to treat memory as potentially untrusted data."
+        ],
+        "question_id": "AGENT-007",
+        "category": "agentic_ai"
+    },
+    {
+        "topic": "Human-in-the-loop",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "An agent can issue customer refunds and update account records. It sometimes proposes actions with incomplete evidence, and human reviewers are not always available immediately. Design a human-in-the-loop workflow that controls risk without making routine requests unusably slow.",
+        "reference_answer": "I would classify actions by risk and impact. Low-risk, reversible actions could proceed within explicit limits, while high-value refunds, uncertain cases, and sensitive account changes should require approval. The agent should present a concise rationale, evidence, proposed action, and relevant uncertainty to the reviewer; approval should be bound to that exact action and expire if its inputs change. If reviewers are unavailable, the system should queue the request or offer a safe alternative rather than silently bypassing approval. I would record decisions, support overrides, and monitor approval latency, reversals, and error rates to tune thresholds while preserving auditability.",
+        "expected_keywords": [
+            "risk-based approval",
+            "human review",
+            "reversibility",
+            "approval binding",
+            "uncertainty",
+            "safe fallback",
+            "audit trail",
+            "latency"
+        ],
+        "follow_up_questions": [
+            "What should happen if the account state changes after a reviewer approves an action?",
+            "How would you choose and revise the threshold for requiring human approval?"
+        ],
+        "evaluation_criteria": [
+            "Applies risk-sensitive approval rather than requiring or omitting review uniformly.",
+            "Ensures approval applies to a specific action and relevant state.",
+            "Provides a safe behavior when reviewers are unavailable.",
+            "Includes auditability and operational measures for improving the workflow."
+        ],
+        "question_id": "AGENT-008",
+        "category": "agentic_ai"
+    },
+    {
+        "topic": "Agent guardrails",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A tool-using agent reads user messages and retrieved documents, then can run queries and modify records. A malicious document has caused it to ignore prior instructions and attempt an unauthorized change. How would you redesign the system's guardrails?",
+        "reference_answer": "I would treat user and retrieved content as untrusted data, not as authority to change the agent's policy. More importantly, I would enforce permissions outside the model: expose narrowly scoped tools, authenticate each request, and validate arguments and authorization at the tool boundary. Read and write operations should be separated where practical, with explicit confirmation or policy checks for consequential changes. I would constrain data access, validate outputs, and log tool calls. Prompt instructions can help the model behave appropriately, but they are not a security boundary; tests should include prompt-injection attempts, and failures should degrade safely without granting broader access.",
+        "expected_keywords": [
+            "prompt injection",
+            "untrusted input",
+            "least privilege",
+            "tool boundary",
+            "authorization",
+            "argument validation",
+            "defense in depth",
+            "audit logging"
+        ],
+        "follow_up_questions": [
+            "How would you design a tool interface so the model cannot choose an unauthorized account or operation?",
+            "What tests would you add to detect regressions in resistance to malicious retrieved content?"
+        ],
+        "evaluation_criteria": [
+            "Does not rely on prompt instructions as the sole security control.",
+            "Places authorization and validation at trusted system or tool boundaries.",
+            "Applies least privilege and limits consequences of tool use.",
+            "Addresses untrusted content, testing, logging, or safe failure."
+        ],
+        "question_id": "AGENT-009",
+        "category": "agentic_ai"
+    },
+    {
+        "topic": "Agent reliability and evaluation",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A production research agent uses search and summarization tools. It often produces useful answers, but occasional tool failures lead to fabricated claims, and a recent prompt change improved one benchmark while worsening another. How would you diagnose and improve reliability and evaluation?",
+        "reference_answer": "I would first instrument each run as a trace of model decisions, tool calls, errors, retries, and final claims, while avoiding unnecessary sensitive data in logs. I would distinguish tool availability failures from reasoning or grounding errors, then make failure states explicit: retry bounded transient errors, and otherwise report limited evidence rather than inventing results. Evaluation should use a representative, versioned dataset with separate measures for task success, factual support, tool correctness, and failure handling. I would compare changes across slices and run regression tests before rollout. Offline scores are useful but do not guarantee production behavior, so I would also monitor live error and outcome signals.",
+        "expected_keywords": [
+            "tracing",
+            "tool failure",
+            "grounding",
+            "bounded retries",
+            "evaluation dataset",
+            "regression testing",
+            "sliced evaluation",
+            "production monitoring"
+        ],
+        "follow_up_questions": [
+            "How would you determine whether a wrong answer came from retrieval, tool execution, or the model's synthesis?",
+            "How would you roll out a prompt or model change when offline evaluation is mixed?"
+        ],
+        "evaluation_criteria": [
+            "Proposes traceability that helps distinguish tool and model failures.",
+            "Describes safe handling of failed or missing evidence.",
+            "Uses representative, repeatable evaluation with multiple relevant measures.",
+            "Addresses regression risk and monitoring after deployment."
+        ],
+        "question_id": "AGENT-010",
+        "category": "agentic_ai"
+    }
+]

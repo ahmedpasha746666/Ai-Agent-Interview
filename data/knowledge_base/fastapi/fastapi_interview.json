@@ -1,0 +1,283 @@
+[
+    {
+        "topic": "REST API fundamentals",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "What makes an API RESTful, and how do HTTP methods and status codes help clients interact with it?",
+        "reference_answer": "A REST-style API exposes resources through identifiable URLs and uses HTTP semantics to operate on them. For example, GET commonly retrieves a resource, POST creates a resource or initiates an operation, PUT replaces a resource, PATCH applies a partial update, and DELETE removes one. Responses communicate outcomes through status codes, such as 200 for success, 201 for creation, 404 when a resource is not found, and 400 for invalid input. REST also emphasizes stateless requests: each request contains the information needed to process it. Real APIs may follow these principles to varying degrees.",
+        "expected_keywords": [
+            "resources",
+            "HTTP methods",
+            "status codes",
+            "statelessness",
+            "URLs"
+        ],
+        "follow_up_questions": [
+            "When might an API return 201 rather than 200?",
+            "What does it mean for a GET request to be safe, and why is that useful?"
+        ],
+        "evaluation_criteria": [
+            "Explains the resource-oriented approach to REST APIs.",
+            "Describes appropriate roles for common HTTP methods.",
+            "Connects status codes to the outcome of a request.",
+            "Understands statelessness without claiming every API is perfectly REST-compliant."
+        ],
+        "question_id": "API-001",
+        "category": "fastapi"
+    },
+    {
+        "topic": "Request and response models",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "In FastAPI, what are request and response models, and why might an endpoint use different models for input and output?",
+        "reference_answer": "Request models describe the data an endpoint accepts, while response models describe the data it returns. In FastAPI, these are commonly defined as Pydantic models and used in endpoint declarations. FastAPI can validate incoming data and produce a structured response, while a response model can document the API and limit output to intended fields. Separate models are useful when clients may provide only a subset of stored data, or when internal fields such as password hashes must not be exposed. Keeping these contracts explicit also makes API behavior easier to maintain.",
+        "expected_keywords": [
+            "Pydantic model",
+            "request body",
+            "response model",
+            "validation",
+            "data exposure"
+        ],
+        "follow_up_questions": [
+            "Why might a create-user request model differ from a user response model?",
+            "How can a response model help prevent unintended data from being returned?"
+        ],
+        "evaluation_criteria": [
+            "Distinguishes accepted request data from returned response data.",
+            "Explains validation or serialization benefits accurately.",
+            "Recognizes that different models can protect internal or sensitive fields.",
+            "Connects models to API documentation or clearer contracts."
+        ],
+        "question_id": "API-002",
+        "category": "fastapi"
+    },
+    {
+        "topic": "Pydantic validation",
+        "difficulty": "beginner",
+        "question_type": "conceptual",
+        "question": "How does Pydantic validation help a FastAPI endpoint handle incoming data, and what should happen when the data is invalid?",
+        "reference_answer": "Pydantic models define the expected structure and types of data, along with any additional constraints. When FastAPI receives a request that uses such a model, it validates and parses the input before passing it to the endpoint. If the input does not satisfy the model, FastAPI normally returns a client error response describing the validation issues rather than calling the endpoint with invalid data. This keeps endpoint code focused on application logic. Validation does not replace business-rule checks, however: rules involving database state or permissions may still need to be checked separately.",
+        "expected_keywords": [
+            "Pydantic",
+            "type validation",
+            "request parsing",
+            "validation errors",
+            "business rules"
+        ],
+        "follow_up_questions": [
+            "What is an example of a business rule that a data model alone may not be able to validate?",
+            "Why is it useful to report validation errors to API clients?"
+        ],
+        "evaluation_criteria": [
+            "Describes validation and parsing before endpoint logic runs.",
+            "Recognizes that invalid input should result in a clear client error.",
+            "Distinguishes structural validation from business-rule validation.",
+            "Explains how validation can simplify endpoint implementation."
+        ],
+        "question_id": "API-003",
+        "category": "fastapi"
+    },
+    {
+        "topic": "Dependency injection",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "You are implementing several FastAPI routes that need the same database session. How would you use dependency injection to provide the session, and how would you ensure it is cleaned up after each request?",
+        "reference_answer": "I would define a dependency that creates or obtains a session, yields it to the route, and closes or otherwise releases it in a cleanup step. Routes can request that dependency through FastAPI's dependency system, commonly with `Depends`, instead of constructing sessions themselves. This centralizes resource management and makes the routes easier to test. The dependency's lifecycle should match the session's intended scope, and cleanup must also happen when route handling raises an exception. Tests can override the dependency to provide a controlled session or test database.",
+        "expected_keywords": [
+            "Depends",
+            "dependency function",
+            "database session",
+            "yield",
+            "cleanup",
+            "dependency override"
+        ],
+        "follow_up_questions": [
+            "How could a test provide a test database session in place of the production dependency?",
+            "What problems might occur if a database session is shared across unrelated requests?"
+        ],
+        "evaluation_criteria": [
+            "Describes declaring a reusable dependency and injecting it into routes.",
+            "Addresses cleanup or release of the session, including exceptional paths.",
+            "Considers appropriate session scope rather than indiscriminate sharing.",
+            "Explains how dependency injection supports testing or reduces coupling."
+        ],
+        "question_id": "API-004",
+        "category": "fastapi"
+    },
+    {
+        "topic": "Async endpoints",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "An endpoint needs to fetch data from an external service and then write a result to a database. How would you decide whether to make the FastAPI endpoint asynchronous, and what would you avoid doing inside an async endpoint?",
+        "reference_answer": "I would use an `async def` endpoint when the operations can use asynchronous clients and spend significant time waiting on network or other I/O. Awaiting those operations lets the server work on other requests while they are in progress. The external-service client and database access must actually support asynchronous use; calling synchronous blocking operations directly inside the coroutine can stall the event loop. If the available libraries are synchronous, a synchronous endpoint or an appropriate offloading strategy may be more suitable. I would also handle timeouts and failures so an unresponsive dependency does not hold work indefinitely.",
+        "expected_keywords": [
+            "async def",
+            "await",
+            "I/O-bound",
+            "event loop",
+            "blocking calls",
+            "timeouts"
+        ],
+        "follow_up_questions": [
+            "Why does adding `async def` alone not make a synchronous database call non-blocking?",
+            "How would you handle an external service that is slow or intermittently unavailable?"
+        ],
+        "evaluation_criteria": [
+            "Relates async endpoints to concurrent handling of I/O waits.",
+            "Recognizes that called libraries must support asynchronous operation for non-blocking behavior.",
+            "Identifies blocking synchronous work in an async endpoint as a risk.",
+            "Mentions reasonable alternatives when only synchronous libraries are available.",
+            "Considers timeouts or failure handling for external dependencies."
+        ],
+        "question_id": "API-005",
+        "category": "fastapi"
+    },
+    {
+        "topic": "Middleware",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "Implement request-ID middleware for a FastAPI service. How would you create or validate the ID, make it available to downstream code, and include it in the response? What would you consider when choosing the middleware approach?",
+        "reference_answer": "I would implement ASGI middleware that reads an incoming request-ID header, validates its format and length, and generates a new ID if it is missing or invalid. I would place the value in the ASGI scope or a request-scoped context so endpoints and logging can use it, then add it to the response headers. A pure ASGI implementation offers control over request and response messages and can be preferable for streaming or context-sensitive behavior. Starlette’s `BaseHTTPMiddleware` can be simpler for ordinary cases, but its behavior around streaming and context propagation should be considered. I would also test that IDs are isolated across concurrent requests.",
+        "expected_keywords": [
+            "ASGI middleware",
+            "request ID",
+            "scope or request-scoped context",
+            "response headers",
+            "validation",
+            "streaming",
+            "concurrency"
+        ],
+        "follow_up_questions": [
+            "How would you prevent a client-supplied request ID from injecting log-control characters or becoming excessively long?",
+            "How would you verify that request IDs remain correct when requests are handled concurrently?"
+        ],
+        "evaluation_criteria": [
+            "Explains how middleware intercepts requests and responses in the ASGI lifecycle.",
+            "Describes safe handling of client-provided IDs and generation of a fallback.",
+            "Makes the ID available to downstream code and includes it in the response.",
+            "Recognizes trade-offs involving streaming, context propagation, and concurrency."
+        ],
+        "question_id": "API-006",
+        "category": "fastapi"
+    },
+    {
+        "topic": "Authentication and authorization",
+        "difficulty": "intermediate",
+        "question_type": "practical",
+        "question": "Show how you would protect a FastAPI endpoint using bearer-token authentication and enforce a role or scope requirement. Which checks belong in reusable dependencies, and what should the endpoint do when a check fails?",
+        "reference_answer": "I would use a dependency to extract the bearer token and a separate reusable dependency to validate it. Validation should verify the token’s signature using trusted key material and check relevant claims such as expiry, issuer, and audience. The dependency can return a typed principal containing the subject and granted roles or scopes. A second dependency can enforce the permission required by an endpoint, returning an authentication error for missing or invalid credentials and an authorization error for an authenticated principal lacking permission. Token extraction helpers do not validate tokens by themselves. Sensitive checks should be enforced server-side on every protected operation.",
+        "expected_keywords": [
+            "bearer token",
+            "dependency injection",
+            "token validation",
+            "signature",
+            "claims",
+            "principal",
+            "roles or scopes",
+            "401",
+            "403"
+        ],
+        "follow_up_questions": [
+            "How would you handle key rotation or revocation if access tokens are self-contained?",
+            "How would you enforce resource-level authorization when a user may access only some records?"
+        ],
+        "evaluation_criteria": [
+            "Separates credential extraction and validation from authorization decisions.",
+            "Identifies appropriate token checks, including signature and relevant claims.",
+            "Uses reusable dependencies or an equivalent structure for endpoint permissions.",
+            "Distinguishes unauthenticated requests from authenticated but unauthorized requests."
+        ],
+        "question_id": "API-007",
+        "category": "fastapi"
+    },
+    {
+        "topic": "File upload handling",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A FastAPI service must accept large, untrusted files from users and store them for later processing. Design the upload path, covering memory and disk usage, size limits, validation, storage, and failure cleanup. How would your design change if uploads are very large or traffic is high?",
+        "reference_answer": "I would accept an `UploadFile` rather than reading the entire body into memory, then copy it in bounded chunks while enforcing an application-level byte limit. I would treat the supplied filename and content type as untrusted, validate allowed formats using appropriate inspection, and generate a server-side storage key. Files should go to controlled storage, with restrictive access and a quarantine or scanning step before processing. I would clean up partial files on errors and avoid blocking the event loop with synchronous, long-running work. For very large or high-volume uploads, direct-to-object-storage uploads using short-lived, restricted credentials can reduce application-server bandwidth and resource pressure.",
+        "expected_keywords": [
+            "UploadFile",
+            "bounded chunks",
+            "size limit",
+            "untrusted filename",
+            "content validation",
+            "quarantine",
+            "cleanup",
+            "object storage"
+        ],
+        "follow_up_questions": [
+            "How would you make the upload endpoint resilient to clients disconnecting halfway through an upload?",
+            "What controls would you add to prevent decompression bombs or malicious files from reaching downstream processors?"
+        ],
+        "evaluation_criteria": [
+            "Avoids loading arbitrarily large files entirely into application memory.",
+            "Describes enforceable size limits and safe handling of untrusted metadata.",
+            "Addresses storage isolation, validation or scanning, and cleanup on failure.",
+            "Explains when direct-to-object-storage uploads may improve scalability and what access controls they need.",
+            "Considers event-loop blocking and downstream processing risks."
+        ],
+        "question_id": "API-008",
+        "category": "fastapi"
+    },
+    {
+        "topic": "Streaming and WebSockets",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "A FastAPI application must deliver job progress to browser clients. Design a solution that supports many concurrent clients and handles reconnects, slow consumers, and disconnects. When would you choose an HTTP streaming response such as SSE over WebSockets, and what would you consider in either implementation?",
+        "reference_answer": "For server-to-client progress updates, I would usually start with SSE over an HTTP streaming response because it is simpler and supports browser reconnection; I would choose WebSockets if clients also need frequent bidirectional messages. An async generator can emit progress events, but the design must avoid buffering in middleware or proxies, detect disconnects, and release subscriptions and other resources in `finally` cleanup. I would define event IDs or another resume mechanism and decide how to handle slow consumers, such as bounded queues and dropping or coalescing stale progress. For WebSockets, I would authenticate and authorize the connection, validate messages, and enforce connection and message limits.",
+        "expected_keywords": [
+            "SSE",
+            "WebSockets",
+            "StreamingResponse",
+            "async generator",
+            "reconnection",
+            "disconnect cleanup",
+            "backpressure",
+            "authentication"
+        ],
+        "follow_up_questions": [
+            "How would you ensure a client can resume after reconnecting without receiving duplicate or missing progress events?",
+            "What changes would you make if progress events are produced by workers on different application instances?"
+        ],
+        "evaluation_criteria": [
+            "Chooses SSE or WebSockets based on communication direction and interaction requirements.",
+            "Addresses disconnect detection, cleanup, and reconnect or resume behavior.",
+            "Recognizes buffering and proxy behavior as risks to HTTP streaming.",
+            "Provides a strategy for slow consumers and bounded resource use.",
+            "Includes appropriate authentication and input controls for persistent connections."
+        ],
+        "question_id": "API-009",
+        "category": "fastapi"
+    },
+    {
+        "topic": "API error handling",
+        "difficulty": "advanced",
+        "question_type": "scenario",
+        "question": "Several FastAPI endpoints return inconsistent error bodies, and unexpected exceptions sometimes expose internal details. Propose a consistent error-handling design that preserves useful HTTP semantics, supports request tracing, and remains safe for clients. How would you handle validation errors and unexpected failures?",
+        "reference_answer": "I would define a stable error response schema with fields such as a machine-readable code, a safe message, and a request ID, then use exception handlers for expected application exceptions and framework HTTP exceptions. Handlers should preserve meaningful status codes and relevant headers rather than flattening every failure into one response. I would handle request-validation failures separately, returning actionable but appropriately limited field information. For unexpected exceptions, I would log the traceback with the request ID and return a generic server error without exposing stack traces or secrets. I would test the schema across representative endpoints and document which errors clients can rely on.",
+        "expected_keywords": [
+            "exception handlers",
+            "stable error schema",
+            "HTTP status codes",
+            "validation errors",
+            "request ID",
+            "logging",
+            "internal details",
+            "HTTPException"
+        ],
+        "follow_up_questions": [
+            "How would you avoid accidentally exposing sensitive input values in validation responses or logs?",
+            "How would you evolve the error schema without breaking existing clients?"
+        ],
+        "evaluation_criteria": [
+            "Proposes consistent client-facing error structure without exposing internal details.",
+            "Preserves appropriate status codes and relevant headers for different failures.",
+            "Handles validation errors deliberately rather than treating them as unexpected server failures.",
+            "Connects errors to logs or tracing through a request identifier.",
+            "Considers client compatibility and safe disclosure of input or diagnostic information."
+        ],
+        "question_id": "API-010",
+        "category": "fastapi"
+    }
+]
