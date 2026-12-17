@@ -237,3 +237,62 @@ class InterviewEvaluationModel(Base):
         String(50),
         default=utc_now
     )
+
+# ==========================================
+# User Accounts
+# ==========================================
+
+class User(Base):
+
+    __tablename__ = "users"
+
+    user_id: Mapped[str] = mapped_column(
+        String(36),
+        primary_key=True
+    )
+
+    email: Mapped[str] = mapped_column(
+        String(255),
+        unique=True,
+        index=True
+    )
+
+    name: Mapped[str] = mapped_column(
+        String(120)
+    )
+
+    password_hash: Mapped[str] = mapped_column(
+        String(255)
+    )
+
+    created_at: Mapped[str] = mapped_column(
+        String(50),
+        default=utc_now
+    )
+
+
+# ==========================================
+# Candidate Session Ownership
+# ==========================================
+# Every plan, interview, evaluation and report belongs
+# to a candidate session, so ownership of the session
+# isolates all related data between accounts.
+
+class CandidateOwner(Base):
+
+    __tablename__ = "candidate_owners"
+
+    session_id: Mapped[str] = mapped_column(
+        String(36),
+        primary_key=True
+    )
+
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.user_id"),
+        index=True
+    )
+
+    created_at: Mapped[str] = mapped_column(
+        String(50),
+        default=utc_now
+    )

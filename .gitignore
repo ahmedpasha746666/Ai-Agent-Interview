@@ -1,9 +1,14 @@
-# Environment
+# Environment and secrets
 .env
-.venv/
-venv/
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
 
 # Python
+.venv/
+venv/
 __pycache__/
 *.pyc
 *.pyo
@@ -16,21 +21,20 @@ __pycache__/
 data/resumes/
 data/job_descriptions/
 
-# Generated files
+# Generated data (databases, vectors, profiles, reports, audio, models)
 storage/
 *.wav
 *.mp3
+*.webm
 *.db
 *.sqlite3
 *.log
 
-# Models
+# Models and caches
 models/
 .cache/
 
-# Vector database
-qdrant_storage/
-
 # Frontend
-node_modules/
-dist/
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo

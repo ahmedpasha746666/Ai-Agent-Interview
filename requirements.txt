@@ -2,20 +2,14 @@
 openai
 python-dotenv
 pydantic
-pydantic-settings
 
-# Agentic AI
-langchain
-langchain-core
-langchain-openai
+# Agent workflows (LangGraph + LangChain core)
 langgraph
 langgraph-checkpoint-sqlite
-
-# RAG
-langchain-community
+langchain-core
 langchain-text-splitters
-langchain-huggingface
-langchain-qdrant
+
+# RAG: embeddings, reranking and local vector database
 sentence-transformers
 qdrant-client
 
@@ -23,15 +17,14 @@ qdrant-client
 pypdf
 python-docx
 
-# Voice AI
+# Voice: speech-to-text, text-to-speech and audio processing
 faster-whisper
 pyttsx3
-sounddevice
 soundfile
 numpy
 scipy
 
-# Database
+# Persistence
 sqlalchemy
 
 # Reports

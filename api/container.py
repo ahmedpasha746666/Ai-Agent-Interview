@@ -52,6 +52,8 @@ class AppContainer:
         self._evaluation_runner = None
         self._report_service = None
         self._whisper = None
+        self._speech = None
+        self._insights = None
 
     # ======================================
     # Lifecycle
@@ -70,6 +72,7 @@ class AppContainer:
         with self._lock:
 
             for name, resource in (
+                ("speech", self._speech),
                 ("report service", self._report_service),
                 ("whisper", self._whisper),
                 ("vector store", self._vector_store),
@@ -111,6 +114,8 @@ class AppContainer:
             self._evaluation_runner = None
             self._report_service = None
             self._whisper = None
+            self._speech = None
+            self._insights = None
 
     # ======================================
     # LLM
@@ -450,6 +455,51 @@ class AppContainer:
                 self._whisper = whisper
 
             return self._whisper
+
+    # ======================================
+    # Text-to-Speech
+    # ======================================
+
+    def get_speech(self):
+
+        from config import ENABLE_TTS
+
+        if not ENABLE_TTS:
+
+            raise ServiceUnavailableError(
+                "Text-to-speech is disabled (ENABLE_TTS=false)."
+            )
+
+        with self._lock:
+
+            if self._speech is None:
+
+                from services.speech_service import (
+                    SpeechSynthesisService
+                )
+
+                self._speech = SpeechSynthesisService()
+
+            return self._speech
+
+    # ======================================
+    # History and Dashboard
+    # ======================================
+
+    def get_insights(self):
+
+        with self._lock:
+
+            if self._insights is None:
+
+                from database.report_repository import (
+                    ReportRepository
+                )
+                from services.insights_service import InsightsService
+
+                self._insights = InsightsService(ReportRepository())
+
+            return self._insights
 
 
 container = AppContainer()

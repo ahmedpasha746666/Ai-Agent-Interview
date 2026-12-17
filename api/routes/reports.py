@@ -7,32 +7,34 @@ from uuid import UUID
 from fastapi import APIRouter, Query
 from fastapi.responses import FileResponse
 
+from api.access import (
+    owned_sessions,
+    require_evaluation,
+    require_execution,
+    require_report
+)
+from api.auth import CurrentUser
 from api.container import container
 from api.schemas import ReportRequest
 
 from services.report_data_service import ReportDataService
 
 
-router = APIRouter(
-    prefix="/api/reports",
-    tags=["Reports"]
-)
+router = APIRouter(prefix="/api/reports", tags=["Reports"])
 
-# ReportService shares one SQLite engine and the
-# report folder layout; generate one report at a time.
+# Generate one report at a time.
 
 _generate_lock = threading.Lock()
 
 
-def download_links(report_id: str) -> dict:
+def public_record(record: dict) -> dict:
 
-    base = f"/api/reports/download?report_id={report_id}"
+    # Never expose server file system paths.
 
     return {
-
-        "pdf": f"{base}&format=pdf",
-
-        "json": f"{base}&format=json"
+        key: value
+        for key, value in record.items()
+        if key not in {"pdf_path", "json_path"}
     }
 
 
@@ -45,25 +47,27 @@ def download_links(report_id: str) -> dict:
     status_code=201,
     summary="Generate the final PDF and JSON report"
 )
-def generate_report(request: ReportRequest):
+def generate_report(request: ReportRequest, user: dict = CurrentUser):
 
     if request.evaluation_id:
 
-        evaluation = ReportDataService.get_evaluation(
-            request.evaluation_id
-        )
+        evaluation = require_evaluation(user, request.evaluation_id)
 
     else:
 
+        execution_id = require_execution(user, request.execution_id)[
+            "execution_id"
+        ]
+
         evaluations = ReportDataService.list_evaluations(
-            execution_id=str(UUID(request.execution_id))
+            execution_id=execution_id
         )
 
         if not evaluations:
 
             raise FileNotFoundError(
                 "No evaluation found for this interview. "
-                "Call /api/evaluations/generate first."
+                "Generate the evaluation first."
             )
 
         evaluation = evaluations[0]
@@ -76,23 +80,13 @@ def generate_report(request: ReportRequest):
 
         result = service.generate_report(evaluation)
 
-    report_id = result["report_id"]
-
     return {
-
-        "report_id": report_id,
-
+        "report_id": result["report_id"],
         "evaluation_id": evaluation.evaluation_id,
-
+        "execution_id": evaluation.execution_id,
         "feedback_source": result["feedback_source"],
-
-        "downloads": download_links(report_id),
-
         "report": result["report"].model_dump(mode="json"),
-
-        "processing_seconds": round(
-            time.perf_counter() - started, 2
-        )
+        "processing_seconds": round(time.perf_counter() - started, 2)
     }
 
 
@@ -100,54 +94,31 @@ def generate_report(request: ReportRequest):
 # Report History
 # ==========================================
 
-@router.get(
-    "",
-    summary="View report history"
-)
+@router.get("", summary="Your report history")
 def list_reports(
     session_id: UUID | None = None,
-    execution_id: UUID | None = None
+    execution_id: UUID | None = None,
+    user: dict = CurrentUser
 ):
 
-    service = container.get_report_service()
+    sessions = owned_sessions(user)
 
-    records = service.list_reports(
-
-        execution_id=(
-            str(execution_id) if execution_id else None
-        ),
-
+    records = container.get_report_service().list_reports(
+        execution_id=str(execution_id) if execution_id else None,
         session_id=str(session_id) if session_id else None
     )
 
-    reports = []
+    reports = [
+        public_record(record)
+        for record in records
+        if record["session_id"] in sessions
+    ]
 
-    for record in records:
-
-        # Do not expose server file system paths.
-
-        record = {
-            key: value
-            for key, value in record.items()
-            if key not in {"pdf_path", "json_path"}
-        }
-
-        record["downloads"] = download_links(
-            record["report_id"]
-        )
-
-        reports.append(record)
-
-    return {
-
-        "total": len(reports),
-
-        "reports": reports
-    }
+    return {"total": len(reports), "reports": reports}
 
 
 # ==========================================
-# Download Report
+# Download Report (authenticated)
 # ==========================================
 
 @router.get(
@@ -157,46 +128,38 @@ def list_reports(
 )
 def download_report(
     report_id: UUID,
-    format: Literal["pdf", "json"] = Query(default="pdf")
+    format: Literal["pdf", "json"] = Query(default="pdf"),
+    user: dict = CurrentUser
 ):
 
     service = container.get_report_service()
 
-    paths = service.get_report_paths(str(report_id))
+    record = require_report(user, service, report_id)
+
+    paths = service.get_report_paths(record["report_id"])
 
     if format == "pdf":
 
         return FileResponse(
-
             paths["pdf_path"],
-
             media_type="application/pdf",
-
-            filename=f"interview_report_{report_id}.pdf"
+            filename=f"interview_report_{record['report_id']}.pdf"
         )
 
     return FileResponse(
-
         paths["json_path"],
-
         media_type="application/json",
-
-        filename=f"interview_report_{report_id}.json"
+        filename=f"interview_report_{record['report_id']}.json"
     )
 
 
-@router.get(
-    "/{report_id}",
-    summary="Get a saved report as JSON"
-)
-def get_report(report_id: UUID):
+@router.get("/{report_id}", summary="Get a saved report")
+def get_report(report_id: UUID, user: dict = CurrentUser):
 
     service = container.get_report_service()
 
-    report = service.load_report(str(report_id))
+    record = require_report(user, service, report_id)
 
-    result = report.model_dump(mode="json")
+    report = service.load_report(record["report_id"])
 
-    result["downloads"] = download_links(str(report_id))
-
-    return result
+    return report.model_dump(mode="json")

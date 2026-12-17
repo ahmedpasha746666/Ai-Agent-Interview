@@ -29,13 +29,16 @@ from api.container import (
     ServiceUnavailableError,
     container
 )
+from api import auth
 from api.routes import (
     candidates,
     evaluations,
     interviews,
-    reports
+    reports,
+    system
 )
 
+from services.auth_service import AccessDeniedError, AuthError
 from services.persistent_runner import ConcurrentOperationError
 
 
@@ -126,6 +129,36 @@ async def service_unavailable_handler(
 ):
 
     return error_response(503, str(error), error)
+
+
+@app.exception_handler(AuthError)
+async def auth_error_handler(request: Request, error: AuthError):
+
+    response = error_response(401, str(error), error)
+
+    response.headers["WWW-Authenticate"] = "Bearer"
+
+    return response
+
+
+@app.exception_handler(AccessDeniedError)
+async def access_denied_handler(request: Request, error: AccessDeniedError):
+
+    # Same response as a missing record.
+
+    return error_response(404, str(error), error)
+
+
+@app.exception_handler(auth.TooManyAttemptsError)
+async def throttle_handler(request: Request, error: Exception):
+
+    return error_response(429, str(error), error)
+
+
+@app.exception_handler(PermissionError)
+async def permission_handler(request: Request, error: PermissionError):
+
+    return error_response(403, str(error), error)
 
 
 @app.exception_handler(ConcurrentOperationError)
@@ -263,13 +296,11 @@ def health():
 
     try:
 
-        statistics = InterviewRepository().get_statistics()
+        InterviewRepository().get_statistics()
 
         database = "ok"
 
     except Exception as error:
-
-        statistics = None
 
         database = f"error: {type(error).__name__}"
 
@@ -283,11 +314,13 @@ def health():
 
         "llm_configured": container.llm_available(),
 
-        "database": database,
-
-        "statistics": statistics
+        "database": database
     }
 
+
+app.include_router(auth.router)
+
+app.include_router(system.router)
 
 app.include_router(candidates.router)
 
