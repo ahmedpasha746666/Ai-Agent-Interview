@@ -1,0 +1,23 @@
+/** Central query keys so mutations invalidate exactly what they change. */
+export const queryKeys = {
+  authStatus: ["auth", "status"] as const,
+  me: ["auth", "me"] as const,
+  systemInfo: ["system", "info"] as const,
+  health: ["system", "health"] as const,
+  voices: ["system", "voices"] as const,
+  dashboard: ["dashboard"] as const,
+  candidates: ["candidates"] as const,
+  candidate: (sessionId: string) => ["candidates", sessionId] as const,
+  plans: (sessionId: string) => ["plans", sessionId] as const,
+  plan: (sessionId: string, interviewId: string) => ["plans", sessionId, interviewId] as const,
+  interviews: ["interviews"] as const,
+  interviewList: (filters: object) => ["interviews", "list", filters] as const,
+  interviewStatus: (executionId: string) => ["interviews", "status", executionId] as const,
+  transcript: (executionId: string) => ["interviews", "transcript", executionId] as const,
+  evaluations: ["evaluations"] as const,
+  evaluationList: (filters: object) => ["evaluations", "list", filters] as const,
+  evaluation: (evaluationId: string) => ["evaluations", "detail", evaluationId] as const,
+  reports: ["reports"] as const,
+  reportList: (filters: object) => ["reports", "list", filters] as const,
+  report: (reportId: string) => ["reports", "detail", reportId] as const,
+};

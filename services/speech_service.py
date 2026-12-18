@@ -11,7 +11,7 @@ import hashlib
 import logging
 import shutil
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from pathlib import Path
 
 from config import (
@@ -25,12 +25,22 @@ logger = logging.getLogger(__name__)
 
 CACHE_DIR = GENERATED_AUDIO_DIR / "cache"
 
-TIMEOUT_SECONDS = 60
+TIMEOUT_SECONDS = 30
 
 
 class SpeechSynthesisService:
 
     def __init__(self):
+
+        self._start_worker()
+
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+    # ======================================
+    # Worker Thread Helpers
+    # ======================================
+
+    def _start_worker(self):
 
         self._executor = ThreadPoolExecutor(
             max_workers=1,
@@ -38,12 +48,6 @@ class SpeechSynthesisService:
         )
 
         self._tts = None
-
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
-
-    # ======================================
-    # Worker Thread Helpers
-    # ======================================
 
     def _engine(self):
 
@@ -75,9 +79,28 @@ class SpeechSynthesisService:
 
     def _run(self, function, *args):
 
-        return self._executor.submit(function, *args).result(
-            timeout=TIMEOUT_SECONDS
-        )
+        executor = self._executor
+
+        try:
+
+            return executor.submit(function, *args).result(
+                timeout=TIMEOUT_SECONDS
+            )
+
+        except TimeoutError:
+
+            # The speech driver is stuck. Abandon that thread so
+            # later questions are not blocked behind it.
+
+            if self._executor is executor:
+
+                logger.warning("Speech engine stalled; restarting it.")
+
+                executor.shutdown(wait=False, cancel_futures=True)
+
+                self._start_worker()
+
+            raise
 
     # ======================================
     # Voices
@@ -102,11 +125,22 @@ class SpeechSynthesisService:
 
         tts = self._engine()
 
-        tts.set_voice(voice_id)
+        try:
 
-        tts.set_rate(rate)
+            tts.set_voice(voice_id)
 
-        result = tts.generate_audio(text)
+            tts.set_rate(rate)
+
+            result = tts.generate_audio(text)
+
+        finally:
+
+            # A pyttsx3 engine hangs when it is reused for a second
+            # recording, so each one gets a new engine.
+
+            tts.close()
+
+            self._tts = None
 
         shutil.move(result.audio_path, target)
 

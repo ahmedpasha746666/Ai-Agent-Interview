@@ -220,6 +220,18 @@ MAX_FOLLOWUP_QUESTIONS = _int("MAX_FOLLOWUP_QUESTIONS", "2")
 
 INTERVIEW_LANGUAGE = os.getenv("INTERVIEW_LANGUAGE", "English")
 
+# Interview languages offered by the API, with their Whisper codes.
+INTERVIEW_LANGUAGES = {
+    "English": "en",
+    "Arabic": "ar",
+    "French": "fr",
+    "German": "de",
+    "Hindi": "hi",
+    "Portuguese": "pt",
+    "Spanish": "es",
+    "Urdu": "ur"
+}
+
 MAX_INTERVIEW_TOPICS = _int("MAX_INTERVIEW_TOPICS", "6")
 
 MAX_QUESTION_CONTEXT_CHARACTERS = _int(

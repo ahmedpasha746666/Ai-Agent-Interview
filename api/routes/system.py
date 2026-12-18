@@ -16,6 +16,7 @@ from config import (
     EVALUATION_WEIGHTS,
     INTERVIEW_DURATION_MINUTES,
     INTERVIEW_LANGUAGE,
+    INTERVIEW_LANGUAGES,
     MAX_ANSWER_CHARACTERS,
     MAX_AUDIO_UPLOAD_MB,
     MAX_FILE_SIZE_MB,
@@ -110,6 +111,9 @@ def system_info():
             "max_followups": min(max(MAX_FOLLOWUP_QUESTIONS, 0), 5),
             "language": INTERVIEW_LANGUAGE
         },
+        "interview_languages": sorted(
+            {INTERVIEW_LANGUAGE, *INTERVIEW_LANGUAGES}
+        ),
         "voice": {
             "vad_threshold": VAD_THRESHOLD,
             "silence_seconds": VAD_SILENCE_SECONDS,

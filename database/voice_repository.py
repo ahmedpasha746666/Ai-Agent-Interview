@@ -219,6 +219,7 @@ class VoiceRepository:
                     "stop_reason": record.stop_reason,
 
                     "retry_count": record.retry_count,
+                    "original_transcript": record.original_transcript,
 
                     "latency": json.loads(
                         record.latency_json

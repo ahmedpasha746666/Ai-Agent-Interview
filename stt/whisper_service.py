@@ -130,10 +130,11 @@ class WhisperService:
 
     def transcribe_audio(
         self,
-        audio: np.ndarray
+        audio: np.ndarray,
+        language: str | None = None
     ):
 
-        language = WHISPER_LANGUAGE.strip()
+        language = (language or WHISPER_LANGUAGE).strip()
 
         if language.lower() == "auto":
 
@@ -172,7 +173,8 @@ class WhisperService:
     def transcribe(
         self,
         audio: np.ndarray,
-        metadata: AudioMetadata
+        metadata: AudioMetadata,
+        language: str | None = None
     ) -> TranscriptionResult:
 
         if metadata.is_silent:
@@ -208,7 +210,8 @@ class WhisperService:
         try:
 
             segments, info = self.transcribe_audio(
-                audio
+                audio,
+                language
             )
 
         except Exception as error:
@@ -228,7 +231,7 @@ class WhisperService:
                 self.load_cpu_model()
 
                 segments, info = (
-                    self.transcribe_audio(audio)
+                    self.transcribe_audio(audio, language)
                 )
 
             else:

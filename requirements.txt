@@ -19,6 +19,7 @@ python-docx
 
 # Voice: speech-to-text, text-to-speech and audio processing
 faster-whisper
+av
 pyttsx3
 soundfile
 numpy

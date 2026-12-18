@@ -101,6 +101,11 @@ class AnswerRequest(StrictModel):
 
     answer: str = ""
 
+    # Set when the answer is a reviewed voice transcript, so
+    # the original recording's statistics are kept.
+
+    voice_turn_id: str | None = Field(default=None, max_length=64)
+
     @field_validator("answer")
     @classmethod
     def strip_answer(cls, value: str) -> str:

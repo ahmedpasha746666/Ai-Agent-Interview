@@ -146,6 +146,7 @@ class InsightsService:
 
                     "answered": sum(
                         item.get("status") == "answered"
+                        and item.get("question_kind") != "followup"
                         for item in answers
                     ),
 

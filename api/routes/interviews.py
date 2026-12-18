@@ -7,10 +7,18 @@ from uuid import UUID, uuid4
 
 import numpy as np
 
-from fastapi import APIRouter, File, Form, Query, UploadFile
+from fastapi import (
+    APIRouter,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    UploadFile
+)
 from fastapi.responses import FileResponse
 
 from config import (
+    INTERVIEW_LANGUAGES,
     ALLOWED_AUDIO_EXTENSIONS,
     MAX_AUDIO_UPLOAD_MB,
     MIN_TRANSCRIPT_CHARACTERS,
@@ -118,6 +126,42 @@ def public_status(runner, execution_id: str) -> dict:
     return result
 
 
+def decode_compressed_audio(path) -> np.ndarray:
+
+    """Decode webm, m4a, ogg, ... to mono float32 at SAMPLE_RATE."""
+
+    # PyAV is used directly: faster-whisper's decode_audio passes
+    # arguments that newer PyAV releases no longer accept.
+
+    import av
+
+    chunks = []
+
+    with av.open(str(path)) as source:
+
+        resampler = av.AudioResampler(
+            format="flt", layout="mono", rate=SAMPLE_RATE
+        )
+
+        for frame in source.decode(audio=0):
+
+            frame.pts = None
+
+            for part in resampler.resample(frame):
+
+                chunks.append(part.to_ndarray().reshape(-1))
+
+        for part in resampler.resample(None):
+
+            chunks.append(part.to_ndarray().reshape(-1))
+
+    if not chunks:
+
+        return np.zeros(0, dtype=np.float32)
+
+    return np.concatenate(chunks).astype(np.float32)
+
+
 def load_audio(path) -> tuple[np.ndarray, int]:
 
     import soundfile as sf
@@ -128,16 +172,27 @@ def load_audio(path) -> tuple[np.ndarray, int]:
 
         return audio, int(rate)
 
-    except Exception:
+    except sf.SoundFileError:
 
-        # Compressed browser formats (webm, m4a, ...) are
-        # decoded with PyAV via faster-whisper.
+        pass
 
-        from faster_whisper import decode_audio
+    try:
 
-        audio = decode_audio(str(path), sampling_rate=SAMPLE_RATE)
+        audio = decode_compressed_audio(path)
 
-        return audio.astype(np.float32), SAMPLE_RATE
+    except Exception as error:
+
+        logger.warning("Audio decoding failed: %s", error)
+
+        raise ValueError(
+            "The audio could not be read. Please record again."
+        ) from error
+
+    if audio.size == 0:
+
+        raise ValueError("The recording is empty. Please record again.")
+
+    return audio, SAMPLE_RATE
 
 
 def current_question(runner, execution_id: str) -> dict:
@@ -178,6 +233,42 @@ def save_voice_turn(record):
         if repository is not None:
 
             repository.close()
+
+
+def find_voice_turn(
+    execution_id: str,
+    question_id: str,
+    turn_id: str
+) -> dict | None:
+
+    repository = None
+
+    try:
+
+        from database.voice_repository import VoiceRepository
+
+        repository = VoiceRepository()
+
+        for turn in repository.get_history(execution_id):
+
+            if (
+                turn["turn_id"] == turn_id
+                and turn["question_id"] == question_id
+                and turn["input_mode"] == "voice"
+            ):
+                return turn
+
+    except Exception as error:
+
+        logger.warning("Voice turn lookup failed: %s", type(error).__name__)
+
+    finally:
+
+        if repository is not None:
+
+            repository.close()
+
+    return None
 
 
 def find_question_text(runner, execution: dict, question_id: str) -> str:
@@ -380,19 +471,57 @@ def submit_answer(request: AnswerRequest, user: dict = CurrentUser):
 
         elapsed = round(time.perf_counter() - started, 3)
 
-        save_voice_turn(
-            VoiceTurnRecord(
-                execution_id=execution_id,
-                question_id=request.question_id,
-                question_kind=question_kind,
-                input_mode="text",
-                status="submitted",
-                latency=VoiceLatency(
-                    agent_seconds=elapsed,
-                    total_seconds=elapsed
+        voice_turn = (
+            find_voice_turn(
+                execution_id, request.question_id, request.voice_turn_id
+            )
+            if request.voice_turn_id and request.action == "answer"
+            else None
+        )
+
+        if voice_turn is not None:
+
+            # Reviewed voice transcript: complete the original turn.
+
+            latency = dict(voice_turn["latency"])
+
+            latency["agent_seconds"] = elapsed
+
+            latency["total_seconds"] = round(
+                latency.get("total_seconds", 0) + elapsed, 3
+            )
+
+            save_voice_turn(
+                VoiceTurnRecord(
+                    turn_id=voice_turn["turn_id"],
+                    execution_id=execution_id,
+                    question_id=request.question_id,
+                    question_kind=question_kind,
+                    input_mode="voice",
+                    status="submitted",
+                    audio_path=voice_turn["audio_path"],
+                    audio_duration=voice_turn["audio_duration"],
+                    original_transcript=voice_turn.get("original_transcript"),
+                    confirmed_transcript=request.answer,
+                    latency=VoiceLatency(**latency)
                 )
             )
-        )
+
+        else:
+
+            save_voice_turn(
+                VoiceTurnRecord(
+                    execution_id=execution_id,
+                    question_id=request.question_id,
+                    question_kind=question_kind,
+                    input_mode="text",
+                    status="submitted",
+                    latency=VoiceLatency(
+                        agent_seconds=elapsed,
+                        total_seconds=elapsed
+                    )
+                )
+            )
 
     return public_status(runner, execution_id)
 
@@ -467,9 +596,17 @@ def submit_voice_answer(
 
         whisper = container.get_whisper()
 
+        # Unknown language names use WHISPER_LANGUAGE.
+
+        language = INTERVIEW_LANGUAGES.get(
+            str(runner.get_state(execution_id).get("language", "")).title()
+        )
+
         with _stt_lock:
 
-            transcription = whisper.transcribe(processed, metadata)
+            transcription = whisper.transcribe(
+                processed, metadata, language=language
+            )
 
         transcript = transcription.text.strip()
 
@@ -529,8 +666,7 @@ def submit_voice_answer(
 
         response["interview"] = public_status(runner, execution_id)
 
-    save_voice_turn(
-        VoiceTurnRecord(
+    turn = VoiceTurnRecord(
             execution_id=execution_id,
             question_id=question_id,
             question_kind=question.get("question_kind", "main"),
@@ -546,7 +682,10 @@ def submit_voice_answer(
                 total_seconds=round(time.perf_counter() - total_started, 3)
             )
         )
-    )
+
+    save_voice_turn(turn)
+
+    response["turn_id"] = turn.turn_id
 
     return response
 
@@ -574,7 +713,16 @@ def question_audio(
 
     text = find_question_text(runner, execution, question_id)
 
-    path = container.get_speech().synthesize(text, voice_id, rate)
+    try:
+
+        path = container.get_speech().synthesize(text, voice_id, rate)
+
+    except TimeoutError:
+
+        raise HTTPException(
+            status_code=503,
+            detail="Question audio is not available right now."
+        )
 
     return FileResponse(
         path,
