@@ -15,7 +15,7 @@ export default function NotFoundPage() {
         description="This address does not match any page. It may have moved, or the link may be incomplete."
         action={
           <Button asChild>
-            <Link to="/app">Go to dashboard</Link>
+            <Link to="/app">Go to interviews</Link>
           </Button>
         }
       />

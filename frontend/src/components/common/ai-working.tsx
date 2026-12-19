@@ -17,7 +17,7 @@ export function AiWorking({ title, description }: { title: string; description: 
   }, []);
   return (
     <div className="glass flex flex-col items-center rounded-2xl px-6 py-10 text-center">
-      <AiOrb state="thinking" className="size-44" />
+      <AiOrb lite state="thinking" className="size-44" />
       <div role="status">
         <h2 className="mt-4 text-xl font-semibold">{title}</h2>
         <p className="mt-2 max-w-md text-sm text-muted-foreground">{description}</p>

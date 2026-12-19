@@ -1,8 +1,9 @@
+import logging
 import time
 
 from typing import TypeVar
 
-from openai import OpenAI
+from openai import BadRequestError, OpenAI
 from pydantic import BaseModel
 
 from config import (
@@ -13,11 +14,14 @@ from config import (
     MAX_OUTPUT_TOKENS,
     MAX_INPUT_CHARACTERS,
     EXTRACTION_MAX_OUTPUT_TOKENS,
+    LLM_REASONING_EFFORT,
     validate_config
 )
 
 from prompts.base_prompt import SYSTEM_PROMPT
 
+
+logger = logging.getLogger(__name__)
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -35,6 +39,47 @@ class LLMService:
             timeout=LLM_TIMEOUT,
             max_retries=LLM_MAX_RETRIES
         )
+
+        # Hidden reasoning adds seconds to every call; keep it short.
+
+        self._reasoning = (
+            {"effort": LLM_REASONING_EFFORT}
+            if LLM_REASONING_EFFORT
+            else None
+        )
+
+    # ======================================
+    # Send Request
+    # ======================================
+
+    def _send(self, method, **kwargs):
+
+        """Call the API with the reasoning setting, dropping it if the model refuses it."""
+
+        if self._reasoning is None:
+
+            return method(**kwargs)
+
+        try:
+
+            return method(**kwargs, reasoning=self._reasoning)
+
+        except BadRequestError as error:
+
+            if "reasoning" not in str(error).lower():
+
+                raise
+
+            logger.warning(
+                "Model %s does not accept reasoning effort %r; "
+                "continuing without it.",
+                self.model,
+                self._reasoning["effort"]
+            )
+
+            self._reasoning = None
+
+            return method(**kwargs)
 
     # ======================================
     # Validate Input
@@ -89,7 +134,8 @@ class LLMService:
 
         start_time = time.perf_counter()
 
-        response = self.client.responses.create(
+        response = self._send(
+            self.client.responses.create,
             model=self.model,
             instructions=system_prompt,
             input=user_prompt,
@@ -146,7 +192,8 @@ class LLMService:
                 "Extraction token limit must be positive."
             )
 
-        response = self.client.responses.parse(
+        response = self._send(
+            self.client.responses.parse,
             model=self.model,
 
             instructions=system_prompt,

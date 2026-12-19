@@ -136,9 +136,14 @@ class FollowupAgent:
 
         try:
 
+            # This runs after every answer while the candidate
+            # waits, so the slow ranking steps are skipped.
+
             result = (
                 self.rag_service.retrieve_context(
-                    request
+                    request,
+                    rewrite=False,
+                    rerank=False
                 )
             )
 

@@ -31,6 +31,18 @@ from prompts.question_prompt import (
 )
 
 
+INTRODUCTIONS = {
+    "English": "Could you briefly introduce yourself and tell me about your background and relevant experience?",
+    "Arabic": "هل يمكنك أن تعرّف بنفسك بإيجاز وتحدثني عن خلفيتك وخبراتك ذات الصلة؟",
+    "French": "Pouvez-vous vous présenter brièvement et décrire votre parcours et vos expériences pertinentes ?",
+    "German": "Können Sie sich kurz vorstellen und Ihren Werdegang und Ihre einschlägige Erfahrung beschreiben?",
+    "Hindi": "कृपया अपना संक्षिप्त परिचय दें और अपनी पृष्ठभूमि और संबंधित अनुभव के बारे में बताएं।",
+    "Portuguese": "Pode se apresentar brevemente e falar sobre sua trajetória e experiência relevante?",
+    "Spanish": "¿Podrías presentarte brevemente y hablarme de tu trayectoria y experiencia relevante?",
+    "Urdu": "براہ کرم اپنا مختصر تعارف کروائیں اور اپنے پس منظر اور متعلقہ تجربے کے بارے میں بتائیں۔",
+}
+
+
 class QuestionAgent:
 
     def __init__(
@@ -100,8 +112,11 @@ class QuestionAgent:
                 difficulty=settings.difficulty
             )
 
+            # The three queries are already varied, so no rewriting.
+
             result = self.rag_service.retrieve_context(
-                request
+                request,
+                rewrite=False
             )
 
             if not result["context"]:
@@ -346,6 +361,21 @@ class QuestionAgent:
                 raise ValueError(
                     "Incorrect question difficulty."
                 )
+
+            if slot.sequence == 1 and slot.question_type == "introduction":
+                opening = INTRODUCTIONS.get(settings.language.strip().title())
+                if opening:
+                    question = question.model_copy(update={
+                        "question": opening,
+                        "topic": "Self-introduction",
+                        "expected_keywords": ["background", "experience"],
+                        "evaluation_criteria": [
+                            "Summarizes educational or professional background",
+                            "Connects experience or learning to the role",
+                        ],
+                        "source_ids": [],
+                        "related_question_id": None,
+                    })
 
             normalized = " ".join(
 

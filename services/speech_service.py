@@ -123,6 +123,12 @@ class SpeechSynthesisService:
 
     def _synthesize(self, text: str, voice_id: str, rate: int, target: Path):
 
+        # A prefetch may have finished this one while it was queued.
+
+        if target.is_file() and target.stat().st_size > 0:
+
+            return target
+
         tts = self._engine()
 
         try:
@@ -146,12 +152,8 @@ class SpeechSynthesisService:
 
         return target
 
-    def synthesize(
-        self,
-        text: str,
-        voice_id: str | None = None,
-        rate: int | None = None
-    ) -> Path:
+    @staticmethod
+    def _plan(text: str, voice_id: str | None, rate: int | None):
 
         voice_id = (voice_id or TTS_VOICE_ID or "default").strip()
 
@@ -165,13 +167,54 @@ class SpeechSynthesisService:
             f"{voice_id}|{rate}|{text}".encode("utf-8")
         ).hexdigest()
 
-        target = CACHE_DIR / f"{key}.wav"
+        return voice_id, rate, CACHE_DIR / f"{key}.wav"
+
+    def synthesize(
+        self,
+        text: str,
+        voice_id: str | None = None,
+        rate: int | None = None
+    ) -> Path:
+
+        voice_id, rate, target = self._plan(text, voice_id, rate)
 
         if target.is_file() and target.stat().st_size > 0:
 
             return target
 
         return self._run(self._synthesize, text, voice_id, rate, target)
+
+    def prefetch(
+        self,
+        texts: list[str],
+        voice_id: str | None = None,
+        rate: int | None = None
+    ):
+
+        """Generate audio in the background so playback is instant later."""
+
+        for text in texts:
+
+            voice_id, rate, target = self._plan(text, voice_id, rate)
+
+            if target.is_file() and target.stat().st_size > 0:
+
+                continue
+
+            future = self._executor.submit(
+                self._synthesize, text, voice_id, rate, target
+            )
+
+            future.add_done_callback(self._log_prefetch)
+
+    @staticmethod
+    def _log_prefetch(future):
+
+        error = future.exception() if not future.cancelled() else None
+
+        if error is not None:
+
+            logger.warning("Question audio prefetch failed: %s", error)
 
     # ======================================
     # Shutdown

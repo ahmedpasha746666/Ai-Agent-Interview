@@ -17,7 +17,9 @@ from contextlib import ExitStack
 from config import (
     ENABLE_AI_FEEDBACK,
     ENABLE_EVALUATION_RAG,
-    ENABLE_FOLLOWUP_RAG
+    ENABLE_FOLLOWUP_RAG,
+    ENABLE_TTS,
+    WARM_UP_MODELS
 )
 
 
@@ -66,6 +68,58 @@ class AppContainer:
         )
 
         initialize_database()
+
+        if WARM_UP_MODELS:
+
+            threading.Thread(
+                target=self.warm_up,
+                name="warm-up",
+                daemon=True
+            ).start()
+
+    def warm_up(self):
+
+        """Load the heavy models now instead of during the first interview."""
+
+        import time
+
+        steps = [
+            ("interview runner and retrieval", self.get_runner),
+            ("speech recognition", self.get_whisper),
+        ]
+
+        if ENABLE_TTS:
+
+            steps.append(
+                ("text-to-speech", lambda: self.get_speech().list_voices())
+            )
+
+        for name, step in steps:
+
+            started = time.perf_counter()
+
+            try:
+
+                step()
+
+                logger.info(
+                    "Warm-up: %s ready in %.1f s.",
+                    name,
+                    time.perf_counter() - started
+                )
+
+            except ServiceUnavailableError as error:
+
+                logger.warning("Warm-up skipped %s: %s", name, error)
+
+            except Exception as error:
+
+                logger.warning(
+                    "Warm-up of %s failed: %s: %s",
+                    name,
+                    type(error).__name__,
+                    error
+                )
 
     def shutdown(self):
 

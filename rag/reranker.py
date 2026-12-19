@@ -2,6 +2,8 @@ import numpy as np
 
 from sentence_transformers import CrossEncoder
 
+from utils.model_loading import load_cached_first
+
 from config import (
     ENABLE_RERANKING,
     RERANKER_MODEL,
@@ -35,13 +37,14 @@ class DocumentReranker:
 
             print("Loading cross-encoder reranker...")
 
-            self.model = CrossEncoder(
-
-                RERANKER_MODEL,
-
-                device=RERANKER_DEVICE,
-
-                max_length=512
+            self.model = load_cached_first(
+                lambda **options: CrossEncoder(
+                    RERANKER_MODEL,
+                    device=RERANKER_DEVICE,
+                    max_length=512,
+                    **options
+                ),
+                RERANKER_MODEL
             )
 
             print("Reranker loaded successfully.")

@@ -1,5 +1,7 @@
 import json
 
+from concurrent.futures import ThreadPoolExecutor
+
 from pathlib import Path
 from uuid import uuid4
 from datetime import datetime, timezone
@@ -138,17 +140,25 @@ class CandidateSessionService:
 
         # 2. Extract structured information.
 
-        print("Extracting candidate profile...")
+        print("Extracting candidate profile and job requirements...")
 
-        candidate = self.resume_service.extract_profile(
-            resume
-        )
+        # Two independent OpenAI calls: run them together.
 
-        print("Extracting job requirements...")
+        with ThreadPoolExecutor(max_workers=2) as pool:
 
-        job = self.jd_service.extract_requirements(
-            jd
-        )
+            candidate_future = pool.submit(
+                self.resume_service.extract_profile,
+                resume
+            )
+
+            job_future = pool.submit(
+                self.jd_service.extract_requirements,
+                jd
+            )
+
+            candidate = candidate_future.result()
+
+            job = job_future.result()
 
         # 3. Compare skills.
 

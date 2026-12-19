@@ -10,9 +10,12 @@ import { cn } from "@/utils/cn";
 
 const OrbScene = lazy(() => import("@/components/three/orb-scene"));
 
-/** AI presence orb. Uses WebGL when available, otherwise a CSS version. */
-export function AiOrb({ state = "idle", className }: { state?: OrbState; className?: string }) {
-  const enabled = usePreferences((store) => store.enable3d);
+/**
+ * AI presence orb. Uses WebGL when available, otherwise a CSS version.
+ * lite: always the CSS version, where the CPU is needed for other work.
+ */
+export function AiOrb({ state = "idle", lite = false, className }: { state?: OrbState; lite?: boolean; className?: string }) {
+  const enabled = usePreferences((store) => store.enable3d) && !lite;
   const supported = useWebGLSupport();
   const reduced = useReducedMotion();
   const fallback = <CssOrb state={state} />;

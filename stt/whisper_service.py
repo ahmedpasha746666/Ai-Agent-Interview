@@ -1,12 +1,14 @@
 import time
 import logging
+import re
 
 import numpy as np
 
 from faster_whisper import WhisperModel
 
+from utils.model_loading import load_cached_first
+
 from config import (
-    SAMPLE_RATE,
     WHISPER_MODEL_SIZE,
     WHISPER_DEVICE,
     WHISPER_COMPUTE_TYPE,
@@ -27,6 +29,24 @@ from schemas.speech import (
 
 
 logger = logging.getLogger(__name__)
+
+
+def question_terms(question: str) -> str | None:
+    """Give Whisper spelling hints from the spoken question only."""
+    terms = []
+    for match in re.finditer(r"(?<!\w)\.?[A-Za-z0-9]+(?:[./-][A-Za-z0-9]+)*[+#]*(?!\w)", question):
+        word = match.group()
+        if not 2 <= len(word) <= 32 or not any(c.isupper() for c in word):
+            continue
+        # Skip ordinary sentence starters, but keep acronyms and mixed case names.
+        before = question[:match.start()].rstrip()
+        if word.istitle() and (not before or before.endswith((".", "?", "!"))):
+            continue
+        if word not in terms:
+            terms.append(word)
+        if len(terms) == 10:
+            break
+    return ", ".join(terms) or None
 
 
 class WhisperService:
@@ -61,19 +81,9 @@ class WhisperService:
 
         try:
 
-            self.model = WhisperModel(
-
-                self.model_name,
-
-                device=self.device,
-
-                compute_type=self.compute_type,
-
-                cpu_threads=WHISPER_CPU_THREADS,
-
-                download_root=str(
-                    WHISPER_MODEL_DIR
-                )
+            self.model = self.create_model(
+                self.device,
+                self.compute_type
             )
 
         except Exception:
@@ -109,19 +119,24 @@ class WhisperService:
 
         self.compute_type = "int8"
 
-        self.model = WhisperModel(
+        self.model = self.create_model("cpu", "int8")
 
-            self.model_name,
+    # ======================================
+    # Build Model
+    # ======================================
 
-            device="cpu",
+    def create_model(self, device: str, compute_type: str):
 
-            compute_type="int8",
-
-            cpu_threads=WHISPER_CPU_THREADS,
-
-            download_root=str(
-                WHISPER_MODEL_DIR
-            )
+        return load_cached_first(
+            lambda **options: WhisperModel(
+                self.model_name,
+                device=device,
+                compute_type=compute_type,
+                cpu_threads=WHISPER_CPU_THREADS,
+                download_root=str(WHISPER_MODEL_DIR),
+                **options
+            ),
+            f"faster-whisper {self.model_name}"
         )
 
     # ======================================
@@ -131,7 +146,8 @@ class WhisperService:
     def transcribe_audio(
         self,
         audio: np.ndarray,
-        language: str | None = None
+        language: str | None = None,
+        question: str = "",
     ):
 
         language = (language or WHISPER_LANGUAGE).strip()
@@ -147,6 +163,10 @@ class WhisperService:
             language=language,
 
             beam_size=WHISPER_BEAM_SIZE,
+
+            # Avoid repeated sampling passes on uncertain speech.
+            temperature=0.0,
+            hotwords=question_terms(question),
 
             task="transcribe",
 
@@ -174,7 +194,9 @@ class WhisperService:
         self,
         audio: np.ndarray,
         metadata: AudioMetadata,
-        language: str | None = None
+        language: str | None = None,
+        *,
+        question: str = "",
     ) -> TranscriptionResult:
 
         if metadata.is_silent:
@@ -211,7 +233,8 @@ class WhisperService:
 
             segments, info = self.transcribe_audio(
                 audio,
-                language
+                language,
+                question,
             )
 
         except Exception as error:
@@ -231,7 +254,7 @@ class WhisperService:
                 self.load_cpu_model()
 
                 segments, info = (
-                    self.transcribe_audio(audio, language)
+                    self.transcribe_audio(audio, language, question)
                 )
 
             else:

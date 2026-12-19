@@ -1,5 +1,6 @@
 import json
 import logging
+import threading
 
 from config import (
     ENABLE_EVALUATION_RAG,
@@ -40,6 +41,11 @@ class EvaluationAgent:
         self.rag_service = rag_service
 
         self.scoring = ScoringService()
+
+        # Answers are evaluated in parallel; the local vector
+        # database is read by one thread at a time.
+
+        self._retrieval_lock = threading.Lock()
 
     @staticmethod
     def normalize_question(text: str) -> str:
@@ -123,12 +129,14 @@ class EvaluationAgent:
                 question_id=question_id
             )
 
-            result = self.rag_service.retrieve_context(
+            with self._retrieval_lock:
 
-                request,
+                result = self.rag_service.retrieve_context(
 
-                internal_evaluation=True
-            )
+                    request,
+
+                    internal_evaluation=True
+                )
 
             if not result["context"]:
 

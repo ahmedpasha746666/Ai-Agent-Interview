@@ -67,8 +67,16 @@ class RAGService:
         self,
         request: RetrievalRequest,
         *,
-        internal_evaluation: bool = False
+        internal_evaluation: bool = False,
+        rewrite: bool = True,
+        rerank: bool = True
     ) -> dict:
+
+        """
+        rewrite=False skips the query-rewriting LLM call and
+        rerank=False skips the cross-encoder: both are used where
+        speed matters more than the last bit of ranking quality.
+        """
 
         # Evaluation retrieval is internal only.
 
@@ -86,7 +94,7 @@ class RAGService:
         # Exact evaluation lookup does not need
         # query rewriting or reranking.
 
-        if request.mode == "evaluation":
+        if request.mode == "evaluation" or not rewrite:
 
             queries = [request.query]
 
@@ -108,6 +116,19 @@ class RAGService:
         if request.mode == "evaluation":
 
             ranked_documents = documents
+
+        elif not rerank:
+
+            from config import RERANK_TOP_K
+
+            ranked_documents = self.reranker.select_balanced(
+                sorted(
+                    documents,
+                    key=lambda document: document.fusion_score,
+                    reverse=True
+                ),
+                RERANK_TOP_K
+            )
 
         else:
 

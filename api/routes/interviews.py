@@ -18,6 +18,7 @@ from fastapi import (
 from fastapi.responses import FileResponse
 
 from config import (
+    ENABLE_TTS,
     INTERVIEW_LANGUAGES,
     ALLOWED_AUDIO_EXTENSIONS,
     MAX_AUDIO_UPLOAD_MB,
@@ -126,6 +127,47 @@ def public_status(runner, execution_id: str) -> dict:
     return result
 
 
+def prefetch_question_audio(runner, execution_id: str):
+
+    """Synthesize the current and next question in the background."""
+
+    if not ENABLE_TTS:
+
+        return
+
+    try:
+
+        state = runner.get_state(execution_id)
+
+        if state["status"] != "in_progress":
+
+            return
+
+        texts = []
+
+        current = state.get("current_question")
+
+        if current:
+
+            texts.append(current["question"])
+
+        questions = state.get("questions") or []
+
+        following = state.get("current_question_index", 0) + 1
+
+        if following < len(questions):
+
+            texts.append(questions[following]["question"])
+
+        if texts:
+
+            container.get_speech().prefetch(texts)
+
+    except Exception as error:
+
+        logger.debug("Question audio prefetch skipped: %s", error)
+
+
 def decode_compressed_audio(path) -> np.ndarray:
 
     """Decode webm, m4a, ogg, ... to mono float32 at SAMPLE_RATE."""
@@ -195,7 +237,7 @@ def load_audio(path) -> tuple[np.ndarray, int]:
     return audio, SAMPLE_RATE
 
 
-def current_question(runner, execution_id: str) -> dict:
+def voice_context(runner, execution_id: str, question_id: str) -> tuple[dict, str | None]:
 
     state = runner.get_state(execution_id)
 
@@ -209,7 +251,11 @@ def current_question(runner, execution_id: str) -> dict:
 
         raise ValueError("Interview has no current question.")
 
-    return question
+    if question["question_id"] != question_id:
+        raise ValueError("Response does not match current question.")
+
+    language = INTERVIEW_LANGUAGES.get(str(state.get("language", "")).title())
+    return question, language
 
 
 def save_voice_turn(record):
@@ -432,6 +478,8 @@ def start_interview(request: StartInterviewRequest, user: dict = CurrentUser):
 
     result = runner.start_interview(plan)
 
+    prefetch_question_audio(runner, result["execution_id"])
+
     return public_status(runner, result["execution_id"])
 
 
@@ -523,12 +571,49 @@ def submit_answer(request: AnswerRequest, user: dict = CurrentUser):
                 )
             )
 
+    prefetch_question_audio(runner, execution_id)
+
     return public_status(runner, execution_id)
 
 
 # ==========================================
 # Submit Voice Answer
 # ==========================================
+
+@router.post("/voice-segment", summary="Transcribe live microphone samples without saving a turn")
+def transcribe_segment(
+    execution_id: UUID = Form(...),
+    question_id: str = Form(..., min_length=1),
+    rate: int = Form(...),
+    audio: UploadFile = File(...),
+    user: dict = CurrentUser,
+):
+    from audio.preprocessing import AudioPreprocessor
+
+    execution_id = require_execution(user, execution_id)["execution_id"]
+    runner = container.get_runner()
+    question, language = voice_context(runner, execution_id, question_id)
+    if rate not in (8000, 16000, 22050, 24000, 32000, 44100, 48000, 88200, 96000, 192000):
+        raise ValueError("Unsupported microphone rate.")
+
+    # Allow a continuous phrase to fit in one Whisper window.
+    limit = 25 * rate * 4
+    data = audio.file.read(limit + 1)
+    if not data or len(data) > limit or len(data) % 4:
+        raise ValueError("Invalid microphone segment.")
+    samples = np.frombuffer(data, dtype="<f4")
+    if not np.isfinite(samples).all() or np.max(np.abs(samples)) > 4:
+        raise ValueError("Invalid microphone samples.")
+    processed, metadata = AudioPreprocessor().process(samples, rate, device_id=-1)
+    if metadata.is_silent:
+        return {"transcript": ""}
+
+    with _stt_lock:
+        result = container.get_whisper().transcribe(
+            processed, metadata, language=language, question=question["question"]
+        )
+    return {"transcript": result.text.strip()}
+
 
 @router.post(
     "/voice-answer",
@@ -559,11 +644,7 @@ def submit_voice_answer(
 
     # Fail fast before expensive transcription.
 
-    question = current_question(runner, execution_id)
-
-    if question["question_id"] != question_id:
-
-        raise ValueError("Response does not match current question.")
+    question, language = voice_context(runner, execution_id, question_id)
 
     total_started = time.perf_counter()
 
@@ -596,16 +677,10 @@ def submit_voice_answer(
 
         whisper = container.get_whisper()
 
-        # Unknown language names use WHISPER_LANGUAGE.
-
-        language = INTERVIEW_LANGUAGES.get(
-            str(runner.get_state(execution_id).get("language", "")).title()
-        )
-
         with _stt_lock:
 
             transcription = whisper.transcribe(
-                processed, metadata, language=language
+                processed, metadata, language=language, question=question["question"]
             )
 
         transcript = transcription.text.strip()
@@ -663,6 +738,8 @@ def submit_voice_answer(
         agent_seconds = time.perf_counter() - agent_started
 
         response["submitted"] = True
+
+        prefetch_question_audio(runner, execution_id)
 
         response["interview"] = public_status(runner, execution_id)
 
@@ -776,6 +853,8 @@ def resume_interview(request: ResumeInterviewRequest, user: dict = CurrentUser):
     runner = container.get_runner()
 
     runner.resume_interview(execution_id)
+
+    prefetch_question_audio(runner, execution_id)
 
     return public_status(runner, execution_id)
 

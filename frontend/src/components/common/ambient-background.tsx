@@ -3,14 +3,29 @@ import { useEffect, useRef } from "react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/utils/cn";
 
-/** Drifting grid with soft brand-colored light. Purely decorative. */
-export function AmbientBackground({ particles = false, className }: { particles?: boolean; className?: string }) {
+/**
+ * Grid with soft brand-colored light. Purely decorative.
+ * still: no movement at all, for pages where the CPU is needed for
+ * speech recognition (moving light makes frosted panels re-blur every frame).
+ */
+export function AmbientBackground({
+  particles = false,
+  still = false,
+  className,
+}: {
+  particles?: boolean;
+  still?: boolean;
+  className?: string;
+}) {
   return (
     <div aria-hidden className={cn("pointer-events-none fixed inset-0 -z-10 overflow-hidden", className)}>
-      <div className="bg-grid absolute inset-0 animate-grid-drift [mask-image:radial-gradient(ellipse_at_50%_0%,black,transparent_75%)]" />
-      <div className="absolute -top-48 -left-32 size-[34rem] animate-float-slow rounded-full bg-brand-blue/15 blur-[120px]" />
-      <div className="absolute top-1/4 -right-40 size-[30rem] animate-float-slow rounded-full bg-brand-violet/12 blur-[120px] [animation-delay:-4s]" />
-      {particles && <ParticleField />}
+      <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_50%_0%,black,transparent_75%)]" />
+      <div className={cn("absolute -top-48 -left-32 size-[34rem] rounded-full bg-brand-blue/15 blur-[120px]", !still && "animate-float-slow")} />
+      <div className={cn(
+          "absolute top-1/4 -right-40 size-[30rem] rounded-full bg-brand-violet/12 blur-[120px] [animation-delay:-4s]",
+          !still && "animate-float-slow",
+        )} />
+      {particles && !still && <ParticleField />}
     </div>
   );
 }

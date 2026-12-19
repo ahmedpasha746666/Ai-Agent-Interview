@@ -1,7 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
 import { lazy, Suspense, type ComponentType } from "react";
-import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration } from "react-router";
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, ScrollRestoration } from "react-router";
 import { Toaster } from "sonner";
 
 import { ErrorBoundary } from "@/components/common/error-boundary";
@@ -17,8 +17,8 @@ function page(load: () => Promise<{ default: ComponentType }>) {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto w-full max-w-7xl p-6">
-          <PageSkeleton />
+        <div className="mx-auto w-full max-w-5xl p-6">
+          <PageSkeleton cards={0} />
         </div>
       }
     >
@@ -36,7 +36,7 @@ const router = createBrowserRouter([
       </ErrorBoundary>
     ),
     children: [
-      { path: "/", element: page(() => import("@/pages/landing")) },
+      { path: "/", element: <Navigate to="/app" replace /> },
       {
         element: <GuestRoute />,
         children: [
@@ -48,22 +48,14 @@ const router = createBrowserRouter([
         path: "/app",
         element: <ProtectedRoute />,
         children: [
-          // Full screen, without the sidebar.
+          // Full screen, without the header.
           { path: "interviews/:executionId/live", element: page(() => import("@/pages/live-interview")) },
           {
             element: <AppShell />,
             children: [
-              { index: true, element: page(() => import("@/pages/dashboard")) },
-              { path: "candidates", element: page(() => import("@/pages/candidates")) },
-              { path: "candidates/new", element: page(() => import("@/pages/candidate-setup")) },
-              { path: "candidates/:sessionId", element: page(() => import("@/pages/candidate-detail")) },
-              { path: "interviews", element: page(() => import("@/pages/history")) },
-              { path: "interviews/new", element: page(() => import("@/pages/interview-config")) },
-              { path: "interviews/:executionId/results", element: page(() => import("@/pages/results")) },
-              { path: "interviews/:executionId/roadmap", element: page(() => import("@/pages/roadmap")) },
-              { path: "reports", element: page(() => import("@/pages/reports")) },
-              { path: "reports/:reportId", element: page(() => import("@/pages/report-detail")) },
-              { path: "settings", element: page(() => import("@/pages/settings")) },
+              { index: true, element: page(() => import("@/pages/interviews")) },
+              { path: "new", element: page(() => import("@/pages/setup")) },
+              { path: "interviews/:executionId", element: page(() => import("@/pages/result")) },
             ],
           },
         ],

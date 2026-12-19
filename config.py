@@ -123,6 +123,11 @@ MAX_INPUT_CHARACTERS = _int("MAX_INPUT_CHARACTERS", "60000")
 
 EXTRACTION_MAX_OUTPUT_TOKENS = _int("EXTRACTION_MAX_OUTPUT_TOKENS", "4000")
 
+# How much hidden reasoning the model does before answering.
+# "low" keeps answers fast; empty sends no reasoning setting.
+
+LLM_REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT", "low").strip()
+
 
 # ==========================================
 # Document Processing
@@ -329,7 +334,7 @@ MIN_RECORD_DURATION = _float("MIN_RECORD_DURATION", "0.5")
 
 AUDIO_SILENCE_THRESHOLD = _float("AUDIO_SILENCE_THRESHOLD", "0.003")
 
-WHISPER_MODEL_SIZE = os.getenv("WHISPER_MODEL_SIZE", "small")
+WHISPER_MODEL_SIZE = os.getenv("WHISPER_MODEL_SIZE", "base")
 
 WHISPER_DEVICE = os.getenv("WHISPER_DEVICE", "cpu")
 
@@ -339,7 +344,7 @@ WHISPER_CPU_FALLBACK = _bool("WHISPER_CPU_FALLBACK", "true")
 
 WHISPER_LANGUAGE = os.getenv("WHISPER_LANGUAGE", "en")
 
-WHISPER_BEAM_SIZE = _int("WHISPER_BEAM_SIZE", "5")
+WHISPER_BEAM_SIZE = _int("WHISPER_BEAM_SIZE", "1")
 
 WHISPER_VAD_FILTER = _bool("WHISPER_VAD_FILTER", "true")
 
@@ -404,6 +409,20 @@ REPORT_INCLUDE_VOICE_STATISTICS = _bool(
 REPORT_ORGANIZATION_NAME = os.getenv(
     "REPORT_ORGANIZATION_NAME", "Advanced AI Interview Agent"
 )
+
+
+# ==========================================
+# Performance
+# ==========================================
+
+# Answers evaluated at the same time (each is one OpenAI call).
+
+EVALUATION_WORKERS = _int("EVALUATION_WORKERS", "4")
+
+# Load the speech and retrieval models in the background when the
+# API starts, so the first interview does not wait for them.
+
+WARM_UP_MODELS = _bool("WARM_UP_MODELS", "true")
 
 
 # ==========================================

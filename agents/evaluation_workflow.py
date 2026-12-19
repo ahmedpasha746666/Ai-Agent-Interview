@@ -1,4 +1,8 @@
+from concurrent.futures import ThreadPoolExecutor
+
 from typing import TypedDict, Literal
+
+from config import EVALUATION_WORKERS
 
 from langgraph.graph import (
     StateGraph,
@@ -66,46 +70,61 @@ def build_evaluation_workflow(
         state: EvaluationState
     ) -> dict:
 
-        index = state["current_index"]
+        """Evaluate every remaining answer, several at a time."""
 
-        answer = state["answers"][index]
+        answers = state["answers"]
 
-        main_question = next(
+        start = state["current_index"]
 
-            item
+        question_map = {
+
+            item["question_id"]: item
 
             for item in state["questions"]
+        }
 
-            if item["question_id"]
-            == answer["main_question_id"]
-        )
+        def evaluate_one(index: int) -> dict:
 
-        print(
+            answer = answers[index]
 
-            f'\nEvaluating answer {index + 1} '
+            main_question = question_map[
+                answer["main_question_id"]
+            ]
 
-            f'of {len(state["answers"])}...'
-        )
+            print(
+                f'\nEvaluating answer {index + 1} '
+                f'of {len(answers)}...'
+            )
 
-        result = evaluation_agent.evaluate_answer(
+            result = evaluation_agent.evaluate_answer(
 
-            answer,
+                answer,
 
-            main_question
-        )
+                main_question
+            )
 
-        score = (
+            return result.model_dump(mode="json")
 
-            result.weighted_score
+        indexes = range(start, len(answers))
 
-            if result.weighted_score is not None
+        workers = max(1, min(EVALUATION_WORKERS, len(indexes)))
 
-            else "N/A"
-        )
+        with ThreadPoolExecutor(max_workers=workers) as pool:
 
-        print("Status:", result.status)
+            results = list(pool.map(evaluate_one, indexes))
 
-        print("Score:", score)
+        for result in results:
+
+            score = (
+
+                result["weighted_score"]
+
+                if result["weighted_score"] is not None
+
+                else "N/A"
+            )
+
+            print("Status:", result["status"], "Score:", score)
 
         return {
 
@@ -113,10 +132,10 @@ def build_evaluation_workflow(
 
                 *state["evaluations"],
 
-                result.model_dump(mode="json")
+                *results
             ],
 
-            "current_index": index + 1
+            "current_index": len(answers)
         }
 
     # ======================================

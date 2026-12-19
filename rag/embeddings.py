@@ -4,6 +4,8 @@ from sentence_transformers import (
     SentenceTransformer
 )
 
+from utils.model_loading import load_cached_first
+
 from config import (
     EMBEDDING_MODEL,
     EMBEDDING_DEVICE,
@@ -26,9 +28,13 @@ class EmbeddingService:
 
         self.model_name = EMBEDDING_MODEL
 
-        self.model = SentenceTransformer(
-            self.model_name,
-            device=EMBEDDING_DEVICE
+        self.model = load_cached_first(
+            lambda **options: SentenceTransformer(
+                self.model_name,
+                device=EMBEDDING_DEVICE,
+                **options
+            ),
+            self.model_name
         )
 
         self.dimension = (

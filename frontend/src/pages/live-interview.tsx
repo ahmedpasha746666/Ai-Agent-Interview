@@ -6,9 +6,9 @@ import { toast } from "sonner";
 
 import { AmbientBackground } from "@/components/common/ambient-background";
 import { ErrorState } from "@/components/common/states";
-import { AnswerPanel } from "@/components/interview/answer-panel";
 import { Conversation } from "@/components/interview/conversation";
-import { AiOrb } from "@/components/three/ai-orb";
+import { HandsFreePanel } from "@/components/interview/hands-free-panel";
+import { Interviewer } from "@/components/three/interviewer";
 import { ORB_STATES, type OrbState } from "@/components/three/orb-states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,37 +21,51 @@ import { useActiveTime } from "@/hooks/use-active-time";
 import { useAudioPlayer } from "@/hooks/use-audio-player";
 import { errorMessage } from "@/services/http";
 import { interviewService } from "@/services/interview-service";
-import { usePreferences } from "@/store/preferences-store";
 import type { AnswerAction, InterviewStatus, PublicQuestion, SystemInfo } from "@/types/api";
 import { cn } from "@/utils/cn";
 import { formatDuration } from "@/utils/format";
 
 type Confirmation = "skip" | "cancel" | "leave" | null;
 
+/** Seconds the completion screen stays before the results open. */
+const RESULTS_DELAY_SECONDS = 3;
+
 function Finished({ interview }: { interview: InterviewStatus }) {
+  const navigate = useNavigate();
   const completed = interview.status === "completed";
   const answered = interview.progress?.answered_questions ?? 0;
+  const results = `/app/interviews/${interview.execution_id}`;
+
+  // A finished interview goes straight to its results, no click needed.
+  useEffect(() => {
+    if (!completed || answered === 0) return;
+    const timer = window.setTimeout(() => void navigate(results, { replace: true }), RESULTS_DELAY_SECONDS * 1000);
+    return () => window.clearTimeout(timer);
+  }, [completed, answered, navigate, results]);
+
   return (
     <main className="grid min-h-dvh place-items-center px-5 py-10">
-      <AmbientBackground particles={completed} />
+      <AmbientBackground still />
       <div className="max-w-lg text-center">
-        <AiOrb state={completed ? "completed" : "idle"} className="mx-auto size-64" />
+        <Interviewer state={completed ? "completed" : "idle"} className="mx-auto size-64" />
         <h1 className="mt-6 text-3xl font-semibold">{completed ? "Interview complete" : "Interview ended"}</h1>
-        <p className="mt-3 text-muted-foreground">
+        <p role="status" className="mt-3 text-muted-foreground">
           {answered > 0
-            ? `You answered ${answered} of ${interview.progress?.total_questions} questions. Next, see how you did.`
+            ? completed
+              ? `You answered ${answered} of ${interview.progress?.total_questions} questions. Opening your results.`
+              : `You answered ${answered} of ${interview.progress?.total_questions} questions before ending.`
             : "No questions were answered, so there is nothing to evaluate."}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           {answered > 0 && (
             <Button asChild size="lg">
-              <Link to={`/app/interviews/${interview.execution_id}/results`}>
-                <Sparkles /> Go to evaluation
+              <Link to={results}>
+                <Sparkles /> {completed ? "See results now" : "See transcript"}
               </Link>
             </Button>
           )}
           <Button asChild size="lg" variant="secondary">
-            <Link to="/app">Dashboard</Link>
+            <Link to="/app">All interviews</Link>
           </Button>
         </div>
       </div>
@@ -75,35 +89,39 @@ function InterviewRoom({ interview, question, info, refetch }: RoomProps) {
   const [activity, setActivity] = useState<OrbState | null>(null);
   const [dirty, setDirty] = useState(false);
   const [confirmation, setConfirmation] = useState<Confirmation>(null);
+  const [preview, setPreview] = useState("");
   const [historyOpen, setHistoryOpen] = useState(false);
+  // The question whose audio has finished (or failed), so listening can start.
+  const [spokenFor, setSpokenFor] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
   const { play, stop } = player;
   const { question_id: questionId, question: text } = question;
   const ttsEnabled = info.text_to_speech_enabled;
 
-  const speak = useCallback(() => {
-    const preferences = usePreferences.getState();
-    void play({
-      load: (signal) =>
-        ttsEnabled
-          ? interviewService.questionAudio(executionId, questionId, {
-              voiceId: preferences.ttsVoiceId,
-              rate: preferences.ttsRate,
-              signal,
-            })
-          : Promise.reject(new Error("Question audio is turned off on the server.")),
-      fallbackText: preferences.browserSpeechFallback ? text : undefined,
-      volume: preferences.playbackVolume,
-      rate: preferences.ttsRate,
-    });
-  }, [play, executionId, questionId, text, ttsEnabled]);
+  const speak = useCallback(
+    () =>
+      play({
+        load: (signal) =>
+          ttsEnabled
+            ? interviewService.questionAudio(executionId, questionId, { signal })
+            : Promise.reject(new Error("Question audio is turned off on the server.")),
+        fallbackText: text,
+      }),
+    [play, executionId, questionId, text, ttsEnabled],
+  );
 
-  // Read each new question once, and stop when it changes.
+  // Read each new question aloud once; listening starts when it ends.
   useEffect(() => {
-    if (usePreferences.getState().autoPlayQuestions) speak();
-    return stop;
-  }, [speak, stop]);
+    let current = true;
+    void speak().finally(() => {
+      if (current) setSpokenFor(questionId);
+    });
+    return () => {
+      current = false;
+      stop();
+    };
+  }, [speak, stop, questionId]);
 
   useBeforeUnload(
     useCallback(
@@ -154,7 +172,8 @@ function InterviewRoom({ interview, question, info, refetch }: RoomProps) {
 
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
-      <AmbientBackground />
+      {/* Still and light: the CPU is needed to transcribe answers quickly. */}
+      <AmbientBackground still />
       <header className="glass z-20 border-x-0 border-t-0 px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3">
           <Button
@@ -180,7 +199,7 @@ function InterviewRoom({ interview, question, info, refetch }: RoomProps) {
             size="icon"
             className="lg:hidden"
             aria-expanded={historyOpen}
-            aria-label={historyOpen ? "Hide conversation" : "Show conversation"}
+            aria-label={historyOpen ? "Hide transcript" : "Show transcript"}
             onClick={() => setHistoryOpen((open) => !open)}
           >
             {historyOpen ? <X /> : <MessageSquareText />}
@@ -195,8 +214,8 @@ function InterviewRoom({ interview, question, info, refetch }: RoomProps) {
       <div className="grid flex-1 lg:min-h-0 lg:grid-cols-[1fr_23rem]">
         <main className="flex flex-col px-4 py-5 sm:px-8 lg:min-h-0 lg:overflow-y-auto">
           <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center">
-            <AiOrb state={state} className="size-48 sm:size-56 xl:size-64" />
-            <p role="status" className="mt-1 text-sm font-medium">
+            <Interviewer switchable state={state} className="mt-2 size-44 sm:size-52 xl:size-60" />
+            <p role="status" className="mt-5 text-sm font-medium">
               {label}
             </p>
             <AudioVisualizer variant="bars" className="mt-3 h-10 max-w-xs" />
@@ -231,7 +250,7 @@ function InterviewRoom({ interview, question, info, refetch }: RoomProps) {
                     variant="ghost"
                     size="sm"
                     disabled={submit.isPending || recording}
-                    onClick={() => (playing ? stop() : speak())}
+                    onClick={() => (playing ? stop() : void speak())}
                   >
                     {player.state === "loading" ? (
                       <LoaderCircle className="animate-spin" />
@@ -240,7 +259,7 @@ function InterviewRoom({ interview, question, info, refetch }: RoomProps) {
                     ) : (
                       <Volume2 />
                     )}
-                    {playing ? "Stop audio" : "Play question"}
+                    {playing ? "Skip audio" : "Play again"}
                   </Button>
                   <Button
                     variant="ghost"
@@ -248,12 +267,12 @@ function InterviewRoom({ interview, question, info, refetch }: RoomProps) {
                     disabled={submit.isPending || recording}
                     onClick={() => setConfirmation("skip")}
                   >
-                    <FastForward /> Skip
+                    <FastForward /> Skip question
                   </Button>
                 </div>
                 {player.state === "blocked" && (
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Your browser paused automatic audio. Press Play question to hear it.
+                    Your browser paused the audio. Press Play again to hear the question.
                   </p>
                 )}
                 {player.state === "error" && (
@@ -265,11 +284,14 @@ function InterviewRoom({ interview, question, info, refetch }: RoomProps) {
             </AnimatePresence>
           </div>
           <div className="mx-auto w-full max-w-3xl">
-            <AnswerPanel
+            <HandsFreePanel
               key={questionId}
               executionId={executionId}
+              onPreview={setPreview}
+              language={interview.language}
               questionId={questionId}
               submitting={submit.isPending}
+              questionSpoken={spokenFor === questionId}
               maxCharacters={info.limits.max_answer_characters}
               vad={{
                 threshold: info.voice.vad_threshold,
@@ -278,7 +300,6 @@ function InterviewRoom({ interview, question, info, refetch }: RoomProps) {
                 maxRecordSeconds: info.voice.max_record_seconds,
               }}
               onSubmit={(answer, voiceTurnId) => send("answer", answer, voiceTurnId)}
-              onBeforeRecord={stop}
               onActivity={setActivity}
               onDirty={setDirty}
             />
@@ -286,14 +307,14 @@ function InterviewRoom({ interview, question, info, refetch }: RoomProps) {
         </main>
 
         <aside
-          aria-label="Conversation"
+          aria-label="Transcript"
           className={cn(
             "glass border-y-0 border-r-0 lg:flex lg:min-h-0 lg:flex-col",
             historyOpen ? "order-first flex max-h-[60dvh] flex-col lg:order-none lg:max-h-none" : "hidden",
           )}
         >
           <div className="flex items-baseline justify-between border-b border-border px-5 py-4">
-            <h2 className="text-sm font-semibold">Conversation</h2>
+            <h2 className="text-sm font-semibold">Transcript</h2>
             <p className="text-xs text-muted-foreground">
               {progress?.answered_questions ?? 0} answered, {progress?.skipped_questions ?? 0} skipped
             </p>
@@ -301,6 +322,15 @@ function InterviewRoom({ interview, question, info, refetch }: RoomProps) {
           <div className="min-h-0 flex-1">
             <Conversation executionId={executionId} />
           </div>
+          {preview && (
+            <div className="border-t border-border p-4">
+              <p className="mb-2 text-xs font-medium text-primary">Current answer</p>
+              <p dir="auto" className="max-h-[28dvh] overflow-y-auto break-words text-sm leading-relaxed"
+                ref={(node) => { if (node) node.scrollTop = node.scrollHeight; }}>
+                {preview}
+              </p>
+            </div>
+          )}
         </aside>
       </div>
 
@@ -327,8 +357,8 @@ function InterviewRoom({ interview, question, info, refetch }: RoomProps) {
       <ConfirmDialog
         open={confirmation === "leave"}
         onOpenChange={() => setConfirmation(null)}
-        title="Leave without submitting?"
-        description="Your current answer will be lost. Everything you submitted is saved, and you can resume at this question."
+        title="Leave without sending?"
+        description="Your current answer will be lost. Everything you sent is saved, and you can resume at this question."
         confirmLabel="Leave"
         cancelLabel="Stay"
         onConfirm={() => void navigate("/app")}
@@ -356,7 +386,7 @@ export default function LiveInterviewPage() {
           }}
         />
         <p className="mt-6 text-center">
-          <Link to="/app/interviews" className="text-sm underline underline-offset-4">
+          <Link to="/app" className="text-sm underline underline-offset-4">
             All interviews
           </Link>
         </p>

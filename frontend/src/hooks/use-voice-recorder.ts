@@ -3,6 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { isRecordingSupported } from "@/hooks/use-media-devices";
 import { describeMicError, openMicrophone, pickRecordingMimeType, startMetering } from "@/utils/audio";
 
+import { streamWhisper } from "@/utils/whisper-stream";
+import { startTranscript } from "@/utils/live-transcript";
+
 export type RecorderState = "idle" | "requesting" | "recording" | "stopping" | "error";
 
 export interface VadSettings {
@@ -10,13 +13,17 @@ export interface VadSettings {
   silenceSeconds: number;
   minSpeechSeconds: number;
   maxRecordSeconds: number;
+  /** Stop (with no speech) if nothing is heard for this long. */
+  waitForSpeechSeconds?: number;
 }
 
 interface Options {
-  deviceId: string;
+  executionId: string;
+  questionId: string;
+  language?: string;
   vad: VadSettings;
   autoStop: boolean;
-  onComplete: (recording: { blob: Blob; seconds: number; speechDetected: boolean }) => void;
+  onComplete: (recording: { transcript: string; blob: Blob; seconds: number; speechDetected: boolean }) => void;
 }
 
 interface ActiveRecording {
@@ -26,20 +33,22 @@ interface ActiveRecording {
 }
 
 /**
- * Records the microphone with MediaRecorder and stops automatically after
- * speech followed by silence, or at the maximum length.
+ * Records the default microphone with MediaRecorder and stops by itself
+ * after speech followed by silence, or at the maximum length.
  */
-export function useVoiceRecorder({ deviceId, vad, autoStop, onComplete }: Options) {
+export function useVoiceRecorder({ executionId, questionId, language, vad, autoStop, onComplete }: Options) {
   const [state, setState] = useState<RecorderState>("idle");
+  const [preview, setPreview] = useState("");
   const [seconds, setSeconds] = useState(0);
+  const [heardSpeech, setHeardSpeech] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const active = useRef<ActiveRecording | null>(null);
   // Invalidates a pending permission prompt when cancelled or unmounted.
   const attempt = useRef(0);
-  const latest = useRef({ deviceId, vad, autoStop, onComplete });
+  const latest = useRef({ vad, autoStop, onComplete });
 
   useEffect(() => {
-    latest.current = { deviceId, vad, autoStop, onComplete };
+    latest.current = { vad, autoStop, onComplete };
   });
 
   const stop = useCallback(() => {
@@ -60,13 +69,16 @@ export function useVoiceRecorder({ deviceId, vad, autoStop, onComplete }: Option
       current.release();
     }
     setSeconds(0);
+    setHeardSpeech(false);
     setState("idle");
   }, []);
 
   const start = useCallback(async () => {
     if (active.current) return;
+    setPreview("");
     setError(null);
     setSeconds(0);
+    setHeardSpeech(false);
     if (!isRecordingSupported()) {
       setError("This browser cannot record audio. Answer by typing instead.");
       setState("error");
@@ -77,7 +89,7 @@ export function useVoiceRecorder({ deviceId, vad, autoStop, onComplete }: Option
     setState("requesting");
     let stream: MediaStream;
     try {
-      stream = await openMicrophone(latest.current.deviceId);
+      stream = await openMicrophone("default");
     } catch (reason) {
       if (id !== attempt.current) return;
       setError(describeMicError(reason));
@@ -96,7 +108,8 @@ export function useVoiceRecorder({ deviceId, vad, autoStop, onComplete }: Option
       const analyser = context.createAnalyser();
       analyser.fftSize = 2048;
       analyser.smoothingTimeConstant = 0.8;
-      context.createMediaStreamSource(stream).connect(analyser);
+      const source = context.createMediaStreamSource(stream);
+      source.connect(analyser);
 
       const mimeType = pickRecordingMimeType();
       const recorder = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 64_000 });
@@ -105,6 +118,7 @@ export function useVoiceRecorder({ deviceId, vad, autoStop, onComplete }: Option
       let shown = 0;
       let speech = 0;
       let silence = 0;
+      let announced = false;
 
       const stopMeter = startMetering(analyser, "microphone", (rms, delta) => {
         if (recorder.state !== "recording") return;
@@ -121,15 +135,28 @@ export function useVoiceRecorder({ deviceId, vad, autoStop, onComplete }: Option
         } else {
           silence += delta;
         }
+        if (!announced && speech >= settings.minSpeechSeconds) {
+          announced = true;
+          setHeardSpeech(true);
+        }
         const finished = auto && speech >= settings.minSpeechSeconds && silence >= settings.silenceSeconds;
-        if (finished) stop();
+        const gaveUp =
+          settings.waitForSpeechSeconds !== undefined && !announced &&
+          elapsed >= settings.waitForSpeechSeconds && silence >= settings.silenceSeconds;
+        if (finished || gaveUp) stop();
       });
       // Animation frames pause in hidden tabs; this limit must not.
       const limit = window.setTimeout(stop, latest.current.vad.maxRecordSeconds * 1000);
 
+      let live: ReturnType<typeof startTranscript> = null;
+      let local: ReturnType<typeof streamWhisper> | undefined;
       let released = false;
       const audioContext = context;
       const release = () => {
+        if (session.discard) {
+          live?.cancel();
+          local?.cancel();
+        }
         if (released) return;
         released = true;
         window.clearTimeout(limit);
@@ -150,21 +177,42 @@ export function useVoiceRecorder({ deviceId, vad, autoStop, onComplete }: Option
         setError("Recording stopped unexpectedly. Please record again.");
         setState("error");
       };
-      recorder.onstop = () => {
+      recorder.onstop = async () => {
+        if (session.discard) return;
+        setState("stopping");
+        const total = (performance.now() - startedAt) / 1000;
+        const localResult = local?.finish(total);
+        // Browser captions can be incomplete even when marked final.
+        live?.cancel();
         release();
+        const transcript = (await localResult) || "";
         if (session.discard) return;
         active.current = null;
-        const total = (performance.now() - startedAt) / 1000;
         setSeconds(total);
         setState("idle");
         latest.current.onComplete({
+          transcript,
           blob: new Blob(chunks, { type: recorder.mimeType || mimeType || "audio/webm" }),
           seconds: total,
-          speechDetected: speech > 0,
+          speechDetected: speech > 0 || Boolean(transcript),
         });
       };
 
       recorder.start(250);
+      let browserText = "";
+      let localText = "";
+      if (language) live = startTranscript(language, (text) => {
+        browserText = text;
+        setPreview(text || localText);
+      });
+      try {
+        local = streamWhisper(source, executionId, questionId, latest.current.vad.threshold, (text) => {
+          localText = text;
+          if (!browserText) setPreview(text);
+        });
+      } catch {
+        // MediaRecorder still provides the complete recording on older browsers.
+      }
       active.current = session;
       setState("recording");
     } catch (reason) {
@@ -173,10 +221,10 @@ export function useVoiceRecorder({ deviceId, vad, autoStop, onComplete }: Option
       setError(describeMicError(reason));
       setState("error");
     }
-  }, [stop]);
+  }, [stop, language, executionId, questionId]);
 
   // Release the microphone if the page is left while recording.
   useEffect(() => cancel, [cancel]);
 
-  return { state, seconds, error, start, stop, cancel };
+  return { state, preview, seconds, heardSpeech, error, start, stop, cancel };
 }

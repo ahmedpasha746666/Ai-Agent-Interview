@@ -1,9 +1,8 @@
 # Advanced AI Interview Agent
 
 An AI interviewer that reads a resume and a job description, writes a
-personalized technical interview, runs it by text or voice with follow-up
-questions, scores every answer, and produces a PDF/JSON report with a learning
-roadmap.
+personalized technical interview, runs it hands-free by voice (or by text) with
+follow-up questions, scores every answer, and shows the results and transcript.
 
 - **Backend:** FastAPI, LangGraph, OpenAI, local Qdrant, SQLite, faster-whisper,
   pyttsx3
@@ -69,18 +68,43 @@ npm run build
 npm run preview                # http://localhost:4173
 ```
 
+## 3D interviewer
+
+Live interviews show an animated interviewer by default. Use the small button
+on the portrait to switch to the orb or back. This choice is saved in the
+browser. If WebGL or the model is unavailable, the orb appears automatically.
+
+The portrait runs locally without a camera, avatar account or API key.
+The mouth follows the volume and sound of question playback. Browser speech
+synthesis uses approximate movement because it does not provide audio samples.
+The microphone level triggers occasional listening nods. Reduced motion keeps
+the portrait still.
+
+The bundled `Business_Male_01.mid.glb` comes from
+[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox),
+converted by [rocketbox-threejs](https://github.com/ch-bas/rocketbox-threejs)
+v0.1.4. Copyright (c) 2020 Microsoft. The
+[MIT license](frontend/public/interviewer/LICENSE-ROCKETBOX.md) ships with the model.
+
 ## Using the app
 
+The app has three screens: **Interviews** (your list), **New interview**, and
+**Results** (score, feedback and transcript).
+
 1. **Create an account.** Accounts are stored locally, and each one sees only its
-   own candidates, interviews and reports.
-2. **Add a candidate.** Upload a resume and upload or paste a job description.
-   You get the extracted profile and a skill match.
-3. **Set up the interview.** Choose difficulty, length, language, and text or
-   voice. Test the microphone here.
-4. **Answer the questions.** Voice answers are transcribed, and you can edit the
-   text before submitting. You can skip questions, or leave and resume later.
-5. **Review the results.** See the scores, feedback on each answer, the learning
-   roadmap, and the PDF/JSON report.
+   own interviews.
+2. **New interview.** Upload a resume and paste or upload the job description
+   (or reuse one from before), choose difficulty and length, and press
+   **Start interview**. The documents are read, the questions are written, and
+   the interview opens by itself.
+3. **Answer hands-free.** Each question is read aloud, then the microphone opens.
+   Speak your answer; when you stop talking for 2 seconds (`VAD_SILENCE_SECONDS`)
+   it is written down, shown for 4 seconds, and sent. No button is needed.
+   While it is shown you can choose **Add more**, **Edit** or **Send now**, and
+   you can switch to typing at any time.
+4. **Results.** When the last question is answered, the results open and the
+   answers are scored automatically. The **Transcript** tab lists every question
+   and answer, and **Download PDF report** saves a report.
 
 Candidate sessions created before accounts existed have no owner, so they do not
 appear in the app. Give them to an account with:
@@ -98,7 +122,13 @@ defaults. The most useful ones:
 |---|---|---|
 | `OPENAI_API_KEY` | none | Required |
 | `LLM_MODEL` | `gpt-6-luna` | OpenAI model |
-| `WHISPER_MODEL_SIZE` | `small` | Speech recognition model |
+| `LLM_REASONING_EFFORT` | `low` | Hidden reasoning per AI call. `low` replies about 2x faster; empty uses the model default |
+| `WHISPER_MODEL_SIZE` | `base` | Speech recognition model. `small` is more accurate but about 4x slower on a CPU |
+| `WHISPER_BEAM_SIZE` | `1` | `5` is slightly more accurate and slower |
+| `VAD_SILENCE_SECONDS` | `2.0` | Pause that ends a spoken answer |
+| `MAX_INTERVIEW_QUESTIONS` | `10` | Default number of questions on the setup screen |
+| `EVALUATION_WORKERS` | `4` | Answers scored at the same time |
+| `WARM_UP_MODELS` | `true` | Load the speech and search models when the backend starts |
 | `ENABLE_TTS` | `true` | Spoken questions |
 | `ALLOW_REGISTRATION` | `true` | `false` allows only the first account to sign up |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `720` | How long a sign-in lasts |
@@ -131,8 +161,10 @@ while the backend is running.
 
 | Problem | What to do |
 |---|---|
-| The first voice answer is slow or times out | The speech model is loading. Wait and try again. On a computer with 8 GB of RAM, close other programs or set `WHISPER_MODEL_SIZE=base`. |
-| Animations are slow | Turn off the 3D orb in Settings. |
+| Everything is slow right after starting the backend | The models load in the background for a few seconds after start (see "Warm-up" in the backend window). |
+| Transcription is slow | Close other programs; on a computer with 8 GB of RAM memory is the limit. Keep `WHISPER_MODEL_SIZE=base`. |
+| Answers are sent before you finish | Raise `VAD_SILENCE_SECONDS`, for example to `3`, and restart the backend. |
+| Answers are not sent by themselves | Background noise sounds like speech. Use a headset, or press **Done**. |
 | Microphone does not work | Allow it in the browser. Use `localhost` in the address, because browsers block the microphone on other non-HTTPS addresses. |
 | "Storage folder ... is already accessed" | Another backend or `manage.py` command is using Qdrant. Stop it first. |
 | Upload or planning returns 503 | Check `OPENAI_API_KEY` in `.env`, then restart the backend. |
